@@ -2,6 +2,8 @@ import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:siaheh/data/datasources/biometric_data_source.dart';
 import 'package:siaheh/data/datasources/biometric_data_source_impl.dart';
+import 'package:siaheh/data/datasources/budget_local_data_source.dart';
+import 'package:siaheh/data/datasources/budget_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/security_local_data_source.dart';
 import 'package:siaheh/data/datasources/security_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/sms_inbox_data_source.dart';
@@ -15,12 +17,17 @@ import 'package:siaheh/data/parsers/expense_categorizer.dart';
 import 'package:siaheh/data/parsers/generic_sms_parser.dart';
 import 'package:siaheh/data/parsers/internal_transfer_detector.dart';
 import 'package:siaheh/data/parsers/sms_parser_pipeline.dart';
+import 'package:siaheh/data/repositories/budget_repository_impl.dart';
 import 'package:siaheh/data/repositories/security_repository_impl.dart';
 import 'package:siaheh/data/repositories/sms_repository_impl.dart';
 import 'package:siaheh/data/repositories/theme_repository_impl.dart';
+import 'package:siaheh/domain/repositories/budget_repository.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/repositories/sms_repository.dart';
 import 'package:siaheh/domain/repositories/theme_repository.dart';
+import 'package:siaheh/domain/usecases/budget/delete_budget_usecase.dart';
+import 'package:siaheh/domain/usecases/budget/get_budgets_usecase.dart';
+import 'package:siaheh/domain/usecases/budget/save_budget_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_transaction_usecase.dart';
@@ -39,9 +46,12 @@ import 'package:siaheh/domain/usecases/finance/watch_incoming_messages_usecase.d
 import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
 import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
 import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/get_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/get_theme_preference_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/set_theme_preference_usecase.dart';
+import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
@@ -69,11 +79,13 @@ Future<void> _initDataSources() async {
   );
   final themeLocalDataSource = ThemeLocalDataSourceImpl(syncMetaBox);
   final securityLocalDataSource = SecurityLocalDataSourceImpl(syncMetaBox);
+  final budgetLocalDataSource = await BudgetLocalDataSourceImpl.open();
 
   sl
     ..registerSingleton<SmsLocalDataSource>(smsLocalDataSource)
     ..registerSingleton<ThemeLocalDataSource>(themeLocalDataSource)
     ..registerSingleton<SecurityLocalDataSource>(securityLocalDataSource)
+    ..registerSingleton<BudgetLocalDataSource>(budgetLocalDataSource)
     ..registerLazySingleton<SmsInboxDataSource>(SmsInboxDataSourceImpl.new)
     ..registerLazySingleton<BiometricDataSource>(BiometricDataSourceImpl.new);
 }
@@ -103,6 +115,9 @@ void _initRepositories() {
     )
     ..registerLazySingleton<SecurityRepository>(
       () => SecurityRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton<BudgetRepository>(
+      () => BudgetRepositoryImpl(sl()),
     );
 }
 
@@ -127,8 +142,13 @@ void _initUseCases() {
     ..registerLazySingleton(() => SetThemePreferenceUseCase(sl()))
     ..registerLazySingleton(() => GetAppLockEnabledUseCase(sl()))
     ..registerLazySingleton(() => SetAppLockEnabledUseCase(sl()))
+    ..registerLazySingleton(() => GetPrivacyModeEnabledUseCase(sl()))
+    ..registerLazySingleton(() => SetPrivacyModeEnabledUseCase(sl()))
     ..registerLazySingleton(() => CanAuthenticateUseCase(sl()))
-    ..registerLazySingleton(() => AuthenticateUserUseCase(sl()));
+    ..registerLazySingleton(() => AuthenticateUserUseCase(sl()))
+    ..registerLazySingleton(() => GetBudgetsUseCase(sl()))
+    ..registerLazySingleton(() => SaveBudgetUseCase(sl()))
+    ..registerLazySingleton(() => DeleteBudgetUseCase(sl()));
 }
 
 void _initBlocs() {
@@ -162,8 +182,17 @@ void _initBlocs() {
       () => SecurityBloc(
         getAppLockEnabled: sl(),
         setAppLockEnabled: sl(),
+        getPrivacyModeEnabled: sl(),
+        setPrivacyModeEnabled: sl(),
         canAuthenticate: sl(),
         authenticateUser: sl(),
+      ),
+    )
+    ..registerLazySingleton<BudgetBloc>(
+      () => BudgetBloc(
+        getBudgets: sl(),
+        saveBudget: sl(),
+        deleteBudget: sl(),
       ),
     );
 }

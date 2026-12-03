@@ -29,9 +29,14 @@ final class SecurityUnlockRequested extends SecurityEvent {
   const SecurityUnlockRequested();
 }
 
-/// User tapped the lock toggle button in HomeTab header.
+/// User tapped the lock toggle button in Settings / Security.
 final class SecurityLockToggled extends SecurityEvent {
   const SecurityLockToggled();
+}
+
+/// Toggles global privacy mode (masking all displayed balances & amounts).
+final class SecurityPrivacyModeToggled extends SecurityEvent {
+  const SecurityPrivacyModeToggled();
 }
 
 /// Clears transient error/status feedback.

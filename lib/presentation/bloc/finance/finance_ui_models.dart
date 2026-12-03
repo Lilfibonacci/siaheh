@@ -53,6 +53,36 @@ class UiCategory {
   int get hashCode => name.hashCode;
 }
 
+/// Monthly budget warning level for a category or overall spending cap.
+enum BudgetStatus { safe, warning, exceeded }
+
+/// Computed monthly spending progress against a user-defined [CategoryBudget].
+class BudgetProgressItem {
+  const BudgetProgressItem({
+    required this.categoryId,
+    required this.label,
+    required this.isOverall,
+    required this.category,
+    required this.spentRial,
+    required this.limitRial,
+    required this.ratio,
+    required this.percent,
+    required this.status,
+  });
+
+  final String categoryId;
+  final String label;
+  final bool isOverall;
+  final UiCategory? category;
+  final int spentRial;
+  final int limitRial;
+  final double ratio;
+  final int percent;
+  final BudgetStatus status;
+
+  bool get needsAlert => status != BudgetStatus.safe;
+}
+
 /// One aggregated category slice for the interactive expense chart.
 class CategoryExpenseSlice {
   const CategoryExpenseSlice({

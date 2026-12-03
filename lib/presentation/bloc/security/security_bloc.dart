@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
 import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
 import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/get_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/usecase.dart';
 import 'package:siaheh/presentation/bloc/security/security_event.dart';
 import 'package:siaheh/presentation/bloc/security/security_state.dart';
@@ -15,15 +17,20 @@ class SecurityBloc extends Bloc<SecurityEvent, SecurityState> {
   SecurityBloc({
     GetAppLockEnabledUseCase? getAppLockEnabled,
     this._setAppLockEnabled,
+    GetPrivacyModeEnabledUseCase? getPrivacyModeEnabled,
+    this._setPrivacyModeEnabled,
     this._canAuthenticate,
     this._authenticateUser,
     bool? initialEnabled,
     bool? initialLocked,
+    bool? initialPrivacyMode,
   }) : super(
          _buildInitialState(
            getAppLockEnabled: getAppLockEnabled,
+           getPrivacyModeEnabled: getPrivacyModeEnabled,
            initialEnabled: initialEnabled,
            initialLocked: initialLocked,
+           initialPrivacyMode: initialPrivacyMode,
          ),
        ) {
     on<SecurityStarted>(_onStarted);
@@ -31,23 +38,32 @@ class SecurityBloc extends Bloc<SecurityEvent, SecurityState> {
     on<SecurityAppResumed>(_onAppResumed);
     on<SecurityUnlockRequested>(_onUnlockRequested);
     on<SecurityLockToggled>(_onLockToggled);
+    on<SecurityPrivacyModeToggled>(_onPrivacyModeToggled);
     on<SecurityFeedbackCleared>(_onFeedbackCleared);
   }
 
   final SetAppLockEnabledUseCase? _setAppLockEnabled;
+  final SetPrivacyModeEnabledUseCase? _setPrivacyModeEnabled;
   final CanAuthenticateUseCase? _canAuthenticate;
   final AuthenticateUserUseCase? _authenticateUser;
 
   static SecurityState _buildInitialState({
     GetAppLockEnabledUseCase? getAppLockEnabled,
+    GetPrivacyModeEnabledUseCase? getPrivacyModeEnabled,
     bool? initialEnabled,
     bool? initialLocked,
+    bool? initialPrivacyMode,
   }) {
     final bool enabled =
         initialEnabled ?? getAppLockEnabled?.call(const NoParams()) ?? false;
+    final bool privacyEnabled =
+        initialPrivacyMode ??
+        getPrivacyModeEnabled?.call(const NoParams()) ??
+        false;
     return SecurityState(
       isEnabled: enabled,
       isLocked: initialLocked ?? enabled,
+      privacyModeEnabled: privacyEnabled,
     );
   }
 
@@ -172,6 +188,15 @@ class SecurityBloc extends Bloc<SecurityEvent, SecurityState> {
         feedbackVersion: state.feedbackVersion + 1,
       ),
     );
+  }
+
+  Future<void> _onPrivacyModeToggled(
+    SecurityPrivacyModeToggled event,
+    Emitter<SecurityState> emit,
+  ) async {
+    final bool next = !state.privacyModeEnabled;
+    await _setPrivacyModeEnabled?.call(next);
+    emit(state.copyWith(privacyModeEnabled: next));
   }
 
   void _onFeedbackCleared(

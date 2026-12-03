@@ -5,6 +5,7 @@ import 'package:siaheh/core/di/injection_container.dart';
 import 'package:siaheh/core/router/app_router.dart';
 import 'package:siaheh/core/theme/app_theme.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
+import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
@@ -42,6 +43,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       sl<FinanceBloc>().add(const FinanceStarted());
+      sl<BudgetBloc>().add(const BudgetStarted());
     });
   }
 
@@ -52,6 +54,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: sl<FinanceBloc>()),
         BlocProvider.value(value: sl<ThemeBloc>()),
         BlocProvider.value(value: sl<SecurityBloc>()),
+        BlocProvider.value(value: sl<BudgetBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp.router(

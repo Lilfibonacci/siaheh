@@ -18,3 +18,13 @@ final class ThemeToggled extends ThemeEvent {
   @override
   List<Object?> get props => [currentBrightness];
 }
+
+/// Explicitly sets the user's preferred [ThemeMode] (system, light, or dark).
+final class ThemeSelected extends ThemeEvent {
+  const ThemeSelected(this.mode);
+
+  final ThemeMode mode;
+
+  @override
+  List<Object?> get props => [mode];
+}

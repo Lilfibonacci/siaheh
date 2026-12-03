@@ -173,7 +173,7 @@ Future<TransactionFilterSelection?> showTransactionFilterSheet({
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
     topBorderRadius: 34,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-    isScrollable: true,
+    isScrollable: false,
     interactionScale: 1.0,
     stretch: 0.12,
     enableInteractionGlow: false,
@@ -216,7 +216,7 @@ Future<MessageFilterSelection?> showMessageFilterSheet({
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
     topBorderRadius: 34,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-    isScrollable: true,
+    isScrollable: false,
     interactionScale: 1.0,
     stretch: 0.12,
     enableInteractionGlow: false,
@@ -293,175 +293,174 @@ class _TransactionFilterSheetContentState
     final ColorScheme scheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
     final bool isReview = _type == TransactionTypeFilter.review;
+    final double maxSheetHeight = MediaQuery.sizeOf(context).height * 0.68;
 
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      alignment: Alignment.topCenter,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
-        child: _pickingDate
-            ? JalaliPeriodPickerContent(
-                key: const ValueKey('tx_jalali_picker'),
-                title: 'فیلتر زمانی تراکنش‌ها',
-                initialFilter: _dateFilter,
-                countsByYearMonth: widget.countsByYearMonth,
-                allowAll: true,
-                allowWholeYear: true,
-                allowQuickRanges: false,
-                itemUnitLabel: 'تراکنش',
-                onBack: () => setState(() => _pickingDate = false),
-                onSelected: (picked) => setState(() {
-                  _dateFilter = picked;
-                  _pickingDate = false;
-                }),
-              )
-            : Padding(
-                key: const ValueKey('tx_main_filters'),
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _SheetHeader(
-                      title: 'فیلتر تراکنش‌ها',
-                      showClear: _current.hasAny,
-                      onClear: _reset,
-                    ),
-                    const SizedBox(height: 14),
-                    const _SheetSectionTitle('نوع تراکنش'),
-                    const SizedBox(height: 8),
-                    Opacity(
-                      opacity: isReview ? 0.55 : 1.0,
-                      child: GlassSegmentedControl(
-                        useOwnLayer: true,
-                        height: 40,
-                        borderRadius: 20,
-                        selectedIndex: isReview ? 0 : _type.index,
-                        onSegmentSelected: (idx) => setState(
-                          () => _type = TransactionTypeFilter.values[idx],
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxSheetHeight),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: _pickingDate
+              ? SingleChildScrollView(
+                  key: const ValueKey('tx_jalali_picker'),
+                  physics: const BouncingScrollPhysics(),
+                  child: JalaliPeriodPickerContent(
+                    title: 'فیلتر زمانی تراکنش‌ها',
+                    initialFilter: _dateFilter,
+                    countsByYearMonth: widget.countsByYearMonth,
+                    allowAll: true,
+                    allowWholeYear: true,
+                    allowQuickRanges: false,
+                    itemUnitLabel: 'تراکنش',
+                    onBack: () => setState(() => _pickingDate = false),
+                    onSelected: (picked) => setState(() {
+                      _dateFilter = picked;
+                      _pickingDate = false;
+                    }),
+                  ),
+                )
+              : _BoundedFilterSheetScaffold(
+                  key: const ValueKey('tx_main_filters'),
+                  title: 'فیلتر تراکنش‌ها',
+                  showClear: _current.hasAny,
+                  onClear: _reset,
+                  onApply: () => Navigator.of(context).pop(_current),
+                  body: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _SheetSectionTitle('نوع تراکنش'),
+                      const SizedBox(height: 8),
+                      Opacity(
+                        opacity: isReview ? 0.55 : 1.0,
+                        child: GlassSegmentedControl(
+                          useOwnLayer: true,
+                          height: 40,
+                          borderRadius: 20,
+                          selectedIndex: isReview ? 0 : _type.index,
+                          onSegmentSelected: (idx) => setState(
+                            () => _type = TransactionTypeFilter.values[idx],
+                          ),
+                          backgroundColor: isDark
+                              ? Colors.white.withValues(alpha: 0.07)
+                              : Colors.black.withValues(alpha: 0.05),
+                          indicatorColor: isDark
+                              ? scheme.primary.withValues(alpha: 0.28)
+                              : Colors.white.withValues(alpha: 0.94),
+                          selectedTextStyle: TextStyle(
+                            fontFamily: AppFonts.family,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? scheme.primary : scheme.onSurface,
+                          ),
+                          unselectedTextStyle: TextStyle(
+                            fontFamily: AppFonts.family,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: scheme.onSurface.withValues(alpha: 0.68),
+                          ),
+                          segments: const [
+                            GlassSegment(label: 'همه'),
+                            GlassSegment(label: 'واریز'),
+                            GlassSegment(label: 'برداشت'),
+                            GlassSegment(label: 'انتقال'),
+                          ],
                         ),
-                        backgroundColor: isDark
-                            ? Colors.white.withValues(alpha: 0.07)
-                            : Colors.black.withValues(alpha: 0.05),
-                        indicatorColor: isDark
-                            ? scheme.primary.withValues(alpha: 0.28)
-                            : Colors.white.withValues(alpha: 0.94),
-                        selectedTextStyle: TextStyle(
-                          fontFamily: AppFonts.family,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? scheme.primary : scheme.onSurface,
-                        ),
-                        unselectedTextStyle: TextStyle(
-                          fontFamily: AppFonts.family,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: scheme.onSurface.withValues(alpha: 0.68),
-                        ),
-                        segments: const [
-                          GlassSegment(label: 'همه'),
-                          GlassSegment(label: 'واریز'),
-                          GlassSegment(label: 'برداشت'),
-                          GlassSegment(label: 'انتقال'),
-                        ],
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    _ReviewToggleTile(
-                      selected: isReview,
-                      reviewCount: widget.reviewCount,
-                      onTap: () => setState(
-                        () => _type = isReview
-                            ? TransactionTypeFilter.all
-                            : TransactionTypeFilter.review,
+                      const SizedBox(height: 10),
+                      _ReviewToggleTile(
+                        selected: isReview,
+                        reviewCount: widget.reviewCount,
+                        onTap: () => setState(
+                          () => _type = isReview
+                              ? TransactionTypeFilter.all
+                              : TransactionTypeFilter.review,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    const _SheetSectionTitle('بازه زمانی'),
-                    const SizedBox(height: 8),
-                    _DateFilterSection(
-                      dateFilter: _dateFilter,
-                      onSelected: (f) => setState(() => _dateFilter = f),
-                      onOpenJalaliPicker: () =>
-                          setState(() => _pickingDate = true),
-                    ),
-                    if (widget.banks.length > 1) ...[
-                      const SizedBox(height: 16),
-                      const _SheetSectionTitle('بانک'),
+                      const SizedBox(height: 14),
+                      const _SheetSectionTitle('بازه زمانی'),
+                      const SizedBox(height: 8),
+                      _DateFilterSection(
+                        dateFilter: _dateFilter,
+                        onSelected: (f) => setState(() => _dateFilter = f),
+                        onOpenJalaliPicker: () =>
+                            setState(() => _pickingDate = true),
+                      ),
+                      if (widget.banks.length > 1) ...[
+                        const SizedBox(height: 14),
+                        const _SheetSectionTitle('بانک'),
+                        const SizedBox(height: 8),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisExtent: 46,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                          itemCount: widget.banks.length + 1,
+                          itemBuilder: (_, idx) {
+                            if (idx == 0) {
+                              return _BankGridTile(
+                                label: 'همه بانک‌ها',
+                                selected: _bankKey == null,
+                                onTap: () => setState(() => _bankKey = null),
+                              );
+                            }
+                            final UiBank bank = widget.banks[idx - 1];
+                            return _BankGridTile(
+                              bankKey: bank.key,
+                              label: bank.name,
+                              selected: _bankKey == bank.key,
+                              onTap: () => setState(() => _bankKey = bank.key),
+                            );
+                          },
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      const _SheetSectionTitle('دسته‌بندی'),
                       const SizedBox(height: 8),
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisExtent: 48,
+                              crossAxisCount: 3,
+                              mainAxisExtent: 64,
                               crossAxisSpacing: 8,
                               mainAxisSpacing: 8,
                             ),
-                        itemCount: widget.banks.length + 1,
+                        itemCount: widget.categories.length + 1,
                         itemBuilder: (_, idx) {
                           if (idx == 0) {
-                            return _BankGridTile(
-                              label: 'همه بانک‌ها',
-                              selected: _bankKey == null,
-                              onTap: () => setState(() => _bankKey = null),
+                            return _CategoryGridTile(
+                              label: 'همه دسته‌ها',
+                              icon: Icons.apps_rounded,
+                              color: scheme.primary,
+                              selected: _categoryName == null,
+                              onTap: () => setState(() => _categoryName = null),
                             );
                           }
-                          final UiBank bank = widget.banks[idx - 1];
-                          return _BankGridTile(
-                            bankKey: bank.key,
-                            label: bank.name,
-                            selected: _bankKey == bank.key,
-                            onTap: () => setState(() => _bankKey = bank.key),
+                          final UiCategory cat = widget.categories[idx - 1];
+                          return _CategoryGridTile(
+                            label: cat.name,
+                            icon: cat.icon,
+                            color: cat.color,
+                            selected: _categoryName == cat.name,
+                            onTap: () =>
+                                setState(() => _categoryName = cat.name),
                           );
                         },
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    const _SheetSectionTitle('دسته‌بندی'),
-                    const SizedBox(height: 8),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            mainAxisExtent: 74,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                          ),
-                      itemCount: widget.categories.length + 1,
-                      itemBuilder: (_, idx) {
-                        if (idx == 0) {
-                          return _CategoryGridTile(
-                            label: 'همه دسته‌ها',
-                            icon: Icons.apps_rounded,
-                            color: scheme.primary,
-                            selected: _categoryName == null,
-                            onTap: () => setState(() => _categoryName = null),
-                          );
-                        }
-                        final UiCategory cat = widget.categories[idx - 1];
-                        return _CategoryGridTile(
-                          label: cat.name,
-                          icon: cat.icon,
-                          color: cat.color,
-                          selected: _categoryName == cat.name,
-                          onTap: () => setState(() => _categoryName = cat.name),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    SiahehPrimaryGlassButton(
-                      label: 'اعمال فیلتر',
-                      icon: Icons.check_rounded,
-                      onTap: () => Navigator.of(context).pop(_current),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -508,151 +507,210 @@ class _MessageFilterSheetContentState
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      alignment: Alignment.topCenter,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
-        child: _pickingDate
-            ? JalaliPeriodPickerContent(
-                key: const ValueKey('msg_jalali_picker'),
-                title: 'فیلتر زمانی پیامک‌ها',
-                initialFilter: _dateFilter,
-                countsByYearMonth: widget.countsByYearMonth,
-                allowAll: true,
-                allowWholeYear: true,
-                allowQuickRanges: false,
-                itemUnitLabel: 'پیامک',
-                onBack: () => setState(() => _pickingDate = false),
-                onSelected: (picked) => setState(() {
-                  _dateFilter = picked;
-                  _pickingDate = false;
-                }),
-              )
-            : Padding(
-                key: const ValueKey('msg_main_filters'),
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _SheetHeader(
-                      title: 'فیلتر پیامک‌های بانکی',
-                      showClear: _current.hasAny,
-                      onClear: _reset,
-                    ),
-                    const SizedBox(height: 14),
-                    const _SheetSectionTitle('نوع پیامک'),
-                    const SizedBox(height: 8),
-                    GlassBackdropGroup(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          SiahehGlassChip(
-                            icon: const Icon(
-                              Icons.mark_email_read_rounded,
-                              size: 16,
-                            ),
-                            label: 'همه',
-                            selected: _kind == null,
-                            onTap: () => setState(() => _kind = null),
-                          ),
-                          SiahehGlassChip(
-                            icon: const Icon(
-                              Icons.receipt_long_rounded,
-                              size: 16,
-                            ),
-                            label: bankSmsKindLabel(BankSmsKind.transaction),
-                            selected: _kind == BankSmsKind.transaction,
-                            onTap: () => setState(
-                              () => _kind = BankSmsKind.transaction,
-                            ),
-                          ),
-                          SiahehGlassChip(
-                            icon: const Icon(
-                              Icons.notifications_none_rounded,
-                              size: 16,
-                            ),
-                            label: bankSmsKindLabel(BankSmsKind.info),
-                            selected: _kind == BankSmsKind.info,
-                            onTap: () =>
-                                setState(() => _kind = BankSmsKind.info),
-                          ),
-                          SiahehGlassChip(
-                            icon: const Icon(Icons.password_rounded, size: 16),
-                            label: bankSmsKindLabel(BankSmsKind.otp),
-                            selected: _kind == BankSmsKind.otp,
-                            onTap: () =>
-                                setState(() => _kind = BankSmsKind.otp),
-                          ),
-                          SiahehGlassChip(
-                            icon: const Icon(
-                              Icons.help_outline_rounded,
-                              size: 16,
-                            ),
-                            label: bankSmsKindLabel(BankSmsKind.unparsed),
-                            selected: _kind == BankSmsKind.unparsed,
-                            onTap: () =>
-                                setState(() => _kind = BankSmsKind.unparsed),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const _SheetSectionTitle('بازه زمانی'),
-                    const SizedBox(height: 8),
-                    _DateFilterSection(
-                      dateFilter: _dateFilter,
-                      onSelected: (f) => setState(() => _dateFilter = f),
-                      onOpenJalaliPicker: () =>
-                          setState(() => _pickingDate = true),
-                    ),
-                    if (widget.banks.length > 1) ...[
-                      const SizedBox(height: 16),
-                      const _SheetSectionTitle('بانک'),
+    final double maxSheetHeight = MediaQuery.sizeOf(context).height * 0.68;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxSheetHeight),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: _pickingDate
+              ? SingleChildScrollView(
+                  key: const ValueKey('msg_jalali_picker'),
+                  physics: const BouncingScrollPhysics(),
+                  child: JalaliPeriodPickerContent(
+                    title: 'فیلتر زمانی پیامک‌ها',
+                    initialFilter: _dateFilter,
+                    countsByYearMonth: widget.countsByYearMonth,
+                    allowAll: true,
+                    allowWholeYear: true,
+                    allowQuickRanges: false,
+                    itemUnitLabel: 'پیامک',
+                    onBack: () => setState(() => _pickingDate = false),
+                    onSelected: (picked) => setState(() {
+                      _dateFilter = picked;
+                      _pickingDate = false;
+                    }),
+                  ),
+                )
+              : _BoundedFilterSheetScaffold(
+                  key: const ValueKey('msg_main_filters'),
+                  title: 'فیلتر پیامک‌های بانکی',
+                  showClear: _current.hasAny,
+                  onClear: _reset,
+                  onApply: () => Navigator.of(context).pop(_current),
+                  body: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _SheetSectionTitle('نوع پیامک'),
                       const SizedBox(height: 8),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisExtent: 48,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
+                      GlassBackdropGroup(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            SiahehGlassChip(
+                              icon: const Icon(
+                                Icons.mark_email_read_rounded,
+                                size: 16,
+                              ),
+                              label: 'همه',
+                              selected: _kind == null,
+                              onTap: () => setState(() => _kind = null),
                             ),
-                        itemCount: widget.banks.length + 1,
-                        itemBuilder: (_, idx) {
-                          if (idx == 0) {
-                            return _BankGridTile(
-                              label: 'همه بانک‌ها',
-                              selected: _bankKey == null,
-                              onTap: () => setState(() => _bankKey = null),
-                            );
-                          }
-                          final UiBank bank = widget.banks[idx - 1];
-                          return _BankGridTile(
-                            bankKey: bank.key,
-                            label: bank.name,
-                            trailingCount: widget.messageCountForBank(bank.key),
-                            selected: _bankKey == bank.key,
-                            onTap: () => setState(() => _bankKey = bank.key),
-                          );
-                        },
+                            SiahehGlassChip(
+                              icon: const Icon(
+                                Icons.receipt_long_rounded,
+                                size: 16,
+                              ),
+                              label: bankSmsKindLabel(BankSmsKind.transaction),
+                              selected: _kind == BankSmsKind.transaction,
+                              onTap: () => setState(
+                                () => _kind = BankSmsKind.transaction,
+                              ),
+                            ),
+                            SiahehGlassChip(
+                              icon: const Icon(
+                                Icons.notifications_none_rounded,
+                                size: 16,
+                              ),
+                              label: bankSmsKindLabel(BankSmsKind.info),
+                              selected: _kind == BankSmsKind.info,
+                              onTap: () =>
+                                  setState(() => _kind = BankSmsKind.info),
+                            ),
+                            SiahehGlassChip(
+                              icon: const Icon(Icons.password_rounded, size: 16),
+                              label: bankSmsKindLabel(BankSmsKind.otp),
+                              selected: _kind == BankSmsKind.otp,
+                              onTap: () =>
+                                  setState(() => _kind = BankSmsKind.otp),
+                            ),
+                            SiahehGlassChip(
+                              icon: const Icon(
+                                Icons.help_outline_rounded,
+                                size: 16,
+                              ),
+                              label: bankSmsKindLabel(BankSmsKind.unparsed),
+                              selected: _kind == BankSmsKind.unparsed,
+                              onTap: () =>
+                                  setState(() => _kind = BankSmsKind.unparsed),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(height: 14),
+                      const _SheetSectionTitle('بازه زمانی'),
+                      const SizedBox(height: 8),
+                      _DateFilterSection(
+                        dateFilter: _dateFilter,
+                        onSelected: (f) => setState(() => _dateFilter = f),
+                        onOpenJalaliPicker: () =>
+                            setState(() => _pickingDate = true),
+                      ),
+                      if (widget.banks.length > 1) ...[
+                        const SizedBox(height: 14),
+                        const _SheetSectionTitle('بانک'),
+                        const SizedBox(height: 8),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisExtent: 46,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                          itemCount: widget.banks.length + 1,
+                          itemBuilder: (_, idx) {
+                            if (idx == 0) {
+                              return _BankGridTile(
+                                label: 'همه بانک‌ها',
+                                selected: _bankKey == null,
+                                onTap: () => setState(() => _bankKey = null),
+                              );
+                            }
+                            final UiBank bank = widget.banks[idx - 1];
+                            return _BankGridTile(
+                              bankKey: bank.key,
+                              label: bank.name,
+                              trailingCount: widget.messageCountForBank(
+                                bank.key,
+                              ),
+                              selected: _bankKey == bank.key,
+                              onTap: () => setState(() => _bankKey = bank.key),
+                            );
+                          },
+                        ),
+                      ],
                     ],
-                    const SizedBox(height: 20),
-                    SiahehPrimaryGlassButton(
-                      label: 'اعمال فیلتر',
-                      icon: Icons.check_rounded,
-                      onTap: () => Navigator.of(context).pop(_current),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+        ),
       ),
+    );
+  }
+}
+
+class _BoundedFilterSheetScaffold extends StatelessWidget {
+  const _BoundedFilterSheetScaffold({
+    super.key,
+    required this.title,
+    required this.showClear,
+    required this.onClear,
+    required this.body,
+    required this.onApply,
+  });
+
+  final String title;
+  final bool showClear;
+  final VoidCallback onClear;
+  final Widget body;
+  final VoidCallback onApply;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color dividerColor = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : theme.colorScheme.outline.withValues(alpha: 0.45);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          child: _SheetHeader(
+            title: title,
+            showClear: showClear,
+            onClear: onClear,
+          ),
+        ),
+        Divider(height: 1, color: dividerColor),
+        Flexible(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: body,
+          ),
+        ),
+        Divider(height: 1, color: dividerColor),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: SiahehPrimaryGlassButton(
+            label: 'اعمال فیلتر',
+            icon: Icons.check_rounded,
+            onTap: onApply,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1006,21 +1064,21 @@ class _CategoryGridTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 28,
+                height: 28,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, size: 17, color: color),
+                child: Icon(icon, size: 16, color: color),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 label,
                 maxLines: 1,

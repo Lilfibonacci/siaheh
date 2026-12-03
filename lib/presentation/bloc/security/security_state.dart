@@ -6,6 +6,7 @@ class SecurityState extends Equatable {
     this.isLocked = false,
     this.isAuthenticating = false,
     this.isSupported = true,
+    this.privacyModeEnabled = false,
     this.feedbackMessage,
     this.feedbackIsError = false,
     this.feedbackVersion = 0,
@@ -15,6 +16,7 @@ class SecurityState extends Equatable {
   final bool isLocked;
   final bool isAuthenticating;
   final bool isSupported;
+  final bool privacyModeEnabled;
   final String? feedbackMessage;
   final bool feedbackIsError;
   final int feedbackVersion;
@@ -24,6 +26,7 @@ class SecurityState extends Equatable {
     bool? isLocked,
     bool? isAuthenticating,
     bool? isSupported,
+    bool? privacyModeEnabled,
     String? feedbackMessage,
     bool? feedbackIsError,
     int? feedbackVersion,
@@ -33,6 +36,7 @@ class SecurityState extends Equatable {
     isLocked: isLocked ?? this.isLocked,
     isAuthenticating: isAuthenticating ?? this.isAuthenticating,
     isSupported: isSupported ?? this.isSupported,
+    privacyModeEnabled: privacyModeEnabled ?? this.privacyModeEnabled,
     feedbackMessage: clearFeedback
         ? null
         : (feedbackMessage ?? this.feedbackMessage),
@@ -48,6 +52,7 @@ class SecurityState extends Equatable {
     isLocked,
     isAuthenticating,
     isSupported,
+    privacyModeEnabled,
     feedbackMessage,
     feedbackIsError,
     feedbackVersion,

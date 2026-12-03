@@ -9,6 +9,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
 import 'package:siaheh/presentation/widgets/filter_sheets.dart';
 import 'package:siaheh/presentation/widgets/jalali_period_picker.dart';
@@ -164,6 +165,9 @@ class _TransactionsTabState extends State<TransactionsTab> {
     final ColorScheme scheme = theme.colorScheme;
     final FinanceMapper mapper = FinanceMapper.of(
       context.watch<FinanceBloc>().state,
+    );
+    final bool hideAmounts = context.select<SecurityBloc, bool>(
+      (b) => b.state.privacyModeEnabled,
     );
     final List<BankTransaction> items = _filtered(mapper);
     final UiCategory? activeCategoryUi = widget.categoryFilter == null
@@ -386,7 +390,9 @@ class _TransactionsTabState extends State<TransactionsTab> {
                           children: [
                             if (filteredExpenseRial > 0)
                               Text(
-                                'برداشت: ${PersianFormat.toman(filteredExpenseRial)} ت',
+                                hideAmounts
+                                    ? 'برداشت: ••••'
+                                    : 'برداشت: ${PersianFormat.toman(filteredExpenseRial)} ت',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.error,
                                   fontWeight: FontWeight.w700,
@@ -409,7 +415,9 @@ class _TransactionsTabState extends State<TransactionsTab> {
                               ),
                             if (filteredIncomeRial > 0)
                               Text(
-                                'واریز: ${PersianFormat.toman(filteredIncomeRial)} ت',
+                                hideAmounts
+                                    ? 'واریز: ••••'
+                                    : 'واریز: ${PersianFormat.toman(filteredIncomeRial)} ت',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.secondary,
                                   fontWeight: FontWeight.w700,
@@ -473,6 +481,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: TransactionTile(
                                 transaction: tx,
+                                hideAmounts: hideAmounts,
                                 onTap: () => showTransactionEditSheet(context, tx),
                               ),
                             ),

@@ -3,17 +3,21 @@ import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
 import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
 import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/get_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 
 class _FakeSecurityRepository implements SecurityRepository {
   _FakeSecurityRepository({
     this.enabled = false,
+    this.privacyEnabled = false,
     this.supported = true,
     this.authResult = true,
   });
 
   bool enabled;
+  bool privacyEnabled;
   bool supported;
   bool authResult;
   int authCalls = 0;
@@ -24,6 +28,14 @@ class _FakeSecurityRepository implements SecurityRepository {
   @override
   Future<void> setAppLockEnabled(bool value) async {
     enabled = value;
+  }
+
+  @override
+  bool isPrivacyModeEnabled() => privacyEnabled;
+
+  @override
+  Future<void> setPrivacyModeEnabled(bool value) async {
+    privacyEnabled = value;
   }
 
   @override
@@ -39,6 +51,8 @@ class _FakeSecurityRepository implements SecurityRepository {
 SecurityBloc _createSecurityBloc(SecurityRepository repo) => SecurityBloc(
   getAppLockEnabled: GetAppLockEnabledUseCase(repo),
   setAppLockEnabled: SetAppLockEnabledUseCase(repo),
+  getPrivacyModeEnabled: GetPrivacyModeEnabledUseCase(repo),
+  setPrivacyModeEnabled: SetPrivacyModeEnabledUseCase(repo),
   canAuthenticate: CanAuthenticateUseCase(repo),
   authenticateUser: AuthenticateUserUseCase(repo),
 );
@@ -142,6 +156,25 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.isEnabled, isFalse);
     expect(repo.enabled, isFalse);
+
+    await bloc.close();
+  });
+
+  test('loads initial privacy mode and toggles with persistence', () async {
+    final repo = _FakeSecurityRepository(privacyEnabled: true);
+    final bloc = _createSecurityBloc(repo);
+
+    expect(bloc.state.privacyModeEnabled, isTrue);
+
+    bloc.add(const SecurityPrivacyModeToggled());
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.privacyModeEnabled, isFalse);
+    expect(repo.privacyEnabled, isFalse);
+
+    bloc.add(const SecurityPrivacyModeToggled());
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.privacyModeEnabled, isTrue);
+    expect(repo.privacyEnabled, isTrue);
 
     await bloc.close();
   });

@@ -25,6 +25,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
          ),
        ) {
     on<ThemeToggled>(_onToggled);
+    on<ThemeSelected>(_onSelected);
   }
 
   final SetThemePreferenceUseCase? _setThemePreference;
@@ -48,5 +49,11 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
         : ThemeMode.dark;
     emit(ThemeState(next));
     await _setThemePreference?.call(_toPreference(next));
+  }
+
+  Future<void> _onSelected(ThemeSelected event, Emitter<ThemeState> emit) async {
+    if (state.mode == event.mode) return;
+    emit(ThemeState(event.mode));
+    await _setThemePreference?.call(_toPreference(event.mode));
   }
 }

@@ -20,6 +20,7 @@ class ExpenseDonut extends StatefulWidget {
     required this.onPickCustomMonth,
     required this.slices,
     required this.onCategoryTap,
+    this.hideAmounts = false,
   });
 
   final JalaliDateFilter selectedMonth;
@@ -27,6 +28,7 @@ class ExpenseDonut extends StatefulWidget {
   final VoidCallback onPickCustomMonth;
   final List<CategoryExpenseSlice> slices;
   final ValueChanged<String> onCategoryTap;
+  final bool hideAmounts;
 
   @override
   State<ExpenseDonut> createState() => _ExpenseDonutState();
@@ -325,7 +327,9 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                             FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
-                                                '${PersianFormat.toman(selected.amountRial)} ت',
+                                                widget.hideAmounts
+                                                    ? '••••'
+                                                    : '${PersianFormat.toman(selected.amountRial)} ت',
                                                 style: theme
                                                     .textTheme
                                                     .labelSmall
@@ -372,7 +376,11 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                             FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
-                                                _formatCompactToman(totalRial),
+                                                widget.hideAmounts
+                                                    ? '••••'
+                                                    : _formatCompactToman(
+                                                        totalRial,
+                                                      ),
                                                 style: theme
                                                     .textTheme
                                                     .titleMedium
@@ -418,6 +426,7 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                       _CategoryBreakdownRow(
                         slice: slices[i],
                         highlighted: _touchedIndex == i,
+                        hideAmounts: widget.hideAmounts,
                         onTap: () =>
                             widget.onCategoryTap(slices[i].category.name),
                         onLongPress: () => setState(() {
@@ -438,12 +447,14 @@ class _CategoryBreakdownRow extends StatelessWidget {
   const _CategoryBreakdownRow({
     required this.slice,
     required this.highlighted,
+    required this.hideAmounts,
     required this.onTap,
     required this.onLongPress,
   });
 
   final CategoryExpenseSlice slice;
   final bool highlighted;
+  final bool hideAmounts;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -498,7 +509,9 @@ class _CategoryBreakdownRow extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${PersianFormat.toman(slice.amountRial)} تومان',
+                          hideAmounts
+                              ? '•••• تومان'
+                              : '${PersianFormat.toman(slice.amountRial)} تومان',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),

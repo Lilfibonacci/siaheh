@@ -11,6 +11,7 @@ import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/screens/tabs/bank_messages_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/home_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/senders_tab.dart';
+import 'package:siaheh/presentation/screens/tabs/settings_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/transactions_tab.dart';
 import 'package:siaheh/presentation/widgets/app_lock_overlay.dart';
 
@@ -67,7 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   void _openCategoryTransactions(
-    String categoryName,
+    String? categoryName,
     JalaliDateFilter monthFilter,
   ) {
     setState(() {
@@ -101,7 +102,22 @@ class _DashboardScreenState extends State<DashboardScreen>
             absorbing: showLockOverlay,
             child: ExcludeSemantics(
               excluding: showLockOverlay,
-              child: Scaffold(
+              child: BlocListener<SecurityBloc, SecurityState>(
+                listenWhen: (prev, curr) =>
+                    prev.feedbackVersion != curr.feedbackVersion &&
+                    curr.feedbackMessage != null &&
+                    !curr.isLocked,
+                listener: (context, state) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(state.feedbackMessage!),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                },
+                child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,
         body: IndexedStack(
@@ -134,13 +150,16 @@ class _DashboardScreenState extends State<DashboardScreen>
             _mountedTabs.contains(3)
                 ? const SendersTab()
                 : const SizedBox.shrink(),
+            _mountedTabs.contains(4)
+                ? SettingsTab(onOpenSenders: () => _selectTab(3))
+                : const SizedBox.shrink(),
           ],
         ),
         bottomNavigationBar: GlassTabBar.bottom(
           selectedIndex: _index,
           onTabSelected: _selectTab,
           barHeight: 66,
-          horizontalPadding: 16,
+          horizontalPadding: 12,
           verticalPadding: 12,
           settings: SiahehGlass.tabBarSettings(theme.brightness),
           interactionBehavior: GlassInteractionBehavior.scaleOnly,
@@ -150,12 +169,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           unselectedLabelColor: unselectedColor,
           selectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 11,
+            fontSize: 10.5,
             fontWeight: FontWeight.w700,
           ),
           unselectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 11,
+            fontSize: 10.5,
             fontWeight: FontWeight.w500,
           ),
           indicatorColor: isDark
@@ -182,9 +201,15 @@ class _DashboardScreenState extends State<DashboardScreen>
               activeIcon: Icon(Icons.tune_rounded),
               label: 'منابع',
             ),
+            GlassTab(
+              icon: Icon(Icons.settings_outlined),
+              activeIcon: Icon(Icons.settings_rounded),
+              label: 'تنظیمات',
+            ),
           ],
         ),
       ),
+              ),
             ),
           ),
           if (showLockOverlay) const Positioned.fill(child: AppLockOverlay()),

@@ -6,10 +6,16 @@ import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.transaction, this.onTap});
+  const TransactionTile({
+    super.key,
+    required this.transaction,
+    this.onTap,
+    this.hideAmounts = false,
+  });
 
   final UiTransaction transaction;
   final VoidCallback? onTap;
+  final bool hideAmounts;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +115,9 @@ class TransactionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '$sign${PersianFormat.toman(tx.amountRial)}',
+                      hideAmounts
+                          ? '••••'
+                          : '$sign${PersianFormat.toman(tx.amountRial)}',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: color,
                         fontWeight: FontWeight.w700,

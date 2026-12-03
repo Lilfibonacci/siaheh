@@ -5,11 +5,16 @@ import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
 
 class AccountCard extends StatelessWidget {
-  const AccountCard({super.key, required this.account});
+  const AccountCard({
+    super.key,
+    required this.account,
+    this.hideAmounts = false,
+  });
 
   static final RegExp _fourDigits = RegExp(r'^\d{4}$');
 
   final UiAccount account;
+  final bool hideAmounts;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +66,9 @@ class AccountCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    PersianFormat.toman(account.balanceRial),
+                    hideAmounts
+                        ? '••••••'
+                        : PersianFormat.toman(account.balanceRial),
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

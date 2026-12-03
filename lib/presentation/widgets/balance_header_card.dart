@@ -11,18 +11,33 @@ class BalanceHeaderCard extends StatefulWidget {
     required this.totalRial,
     required this.incomeRial,
     required this.expenseRial,
+    this.hidden,
+    this.onToggleHidden,
   });
 
   final int totalRial;
   final int incomeRial;
   final int expenseRial;
+  final bool? hidden;
+  final VoidCallback? onToggleHidden;
 
   @override
   State<BalanceHeaderCard> createState() => _BalanceHeaderCardState();
 }
 
 class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
-  bool _hidden = false;
+  bool _localHidden = false;
+
+  bool get _isHidden => widget.hidden ?? _localHidden;
+
+  void _toggleHidden() {
+    final onToggle = widget.onToggleHidden;
+    if (onToggle != null) {
+      onToggle();
+    } else {
+      setState(() => _localHidden = !_localHidden);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +105,11 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: () => setState(() => _hidden = !_hidden),
+                        onTap: _toggleHidden,
                         child: Padding(
                           padding: const EdgeInsets.all(8),
                           child: Icon(
-                            _hidden
+                            _isHidden
                                 ? Icons.visibility_off_rounded
                                 : Icons.visibility_rounded,
                             color: labelColor,
@@ -114,7 +129,7 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          _hidden
+                          _isHidden
                               ? '••••••••'
                               : PersianFormat.toman(widget.totalRial),
                           style: TextStyle(
@@ -146,7 +161,7 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                     Expanded(
                       child: _MiniStat(
                         label: 'درآمد این ماه',
-                        value: _hidden
+                        value: _isHidden
                             ? '•••'
                             : PersianFormat.toman(widget.incomeRial),
                         color: income,
@@ -159,7 +174,7 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                     Expanded(
                       child: _MiniStat(
                         label: 'هزینه این ماه',
-                        value: _hidden
+                        value: _isHidden
                             ? '•••'
                             : PersianFormat.toman(widget.expenseRial),
                         color: expense,

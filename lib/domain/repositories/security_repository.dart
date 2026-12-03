@@ -5,6 +5,10 @@ abstract interface class SecurityRepository {
 
   Future<void> setAppLockEnabled(bool enabled);
 
+  bool isPrivacyModeEnabled();
+
+  Future<void> setPrivacyModeEnabled(bool enabled);
+
   Future<bool> canAuthenticate();
 
   Future<bool> authenticate({required String localizedReason});

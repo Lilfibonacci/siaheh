@@ -1,6 +1,7 @@
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
 import 'package:siaheh/domain/entities/bank_transaction.dart';
+import 'package:siaheh/domain/entities/category_budget.dart';
 import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
@@ -325,6 +326,63 @@ class FinanceMapper {
 
     _breakdownCache[filter] = slices;
     return slices;
+  }
+
+  /// Computes spent vs. limit progress for all user-defined [budgets] within
+  /// [monthFilter]. Overall monthly budget (if any) appears first, followed by
+  /// category budgets ordered by highest spending ratio first.
+  List<BudgetProgressItem> budgetProgress(
+    List<CategoryBudget> budgets,
+    JalaliDateFilter monthFilter,
+  ) {
+    if (budgets.isEmpty) return const [];
+
+    final slices = expenseBreakdown(monthFilter);
+    final spentByCategory = <String, int>{
+      for (final s in slices) s.category.name: s.amountRial,
+    };
+    final totalSpent = slices.fold<int>(0, (sum, s) => sum + s.amountRial);
+
+    final items = <BudgetProgressItem>[];
+    for (final b in budgets) {
+      if (b.limitRial <= 0) continue;
+      final spent = b.isOverall
+          ? totalSpent
+          : (spentByCategory[b.categoryId] ?? 0);
+      final ratio = spent / b.limitRial;
+      final status = ratio >= CategoryBudget.exceededThreshold
+          ? BudgetStatus.exceeded
+          : (ratio >= CategoryBudget.warningThreshold
+                ? BudgetStatus.warning
+                : BudgetStatus.safe);
+
+      items.add(
+        BudgetProgressItem(
+          categoryId: b.categoryId,
+          label: b.isOverall ? 'سقف کل ماه' : b.categoryId,
+          isOverall: b.isOverall,
+          category: b.isOverall ? null : categoryOf(b.categoryId),
+          spentRial: spent,
+          limitRial: b.limitRial,
+          ratio: ratio,
+          percent: (ratio * 100).round(),
+          status: status,
+        ),
+      );
+    }
+
+    items.sort((a, b) {
+      if (a.isOverall != b.isOverall) {
+        return a.isOverall ? -1 : 1;
+      }
+      final ratioCmp = b.ratio.compareTo(a.ratio);
+      if (ratioCmp != 0) return ratioCmp;
+      final spentCmp = b.spentRial.compareTo(a.spentRial);
+      if (spentCmp != 0) return spentCmp;
+      return a.label.compareTo(b.label);
+    });
+
+    return List<BudgetProgressItem>.unmodifiable(items);
   }
 
   late final List<UiSender> senders = () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
+import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
@@ -11,6 +12,8 @@ import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
 import 'package:siaheh/presentation/widgets/balance_header_card.dart';
+import 'package:siaheh/presentation/widgets/budget_bar_chart_card.dart';
+import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
 import 'package:siaheh/presentation/widgets/expense_donut.dart';
 import 'package:siaheh/presentation/widgets/jalali_period_picker.dart';
 import 'package:siaheh/presentation/widgets/section_header.dart';
@@ -27,7 +30,7 @@ class HomeTab extends StatefulWidget {
 
   final VoidCallback onSeeAllTransactions;
   final VoidCallback onSeeAllMessages;
-  final void Function(String categoryName, JalaliDateFilter monthFilter)
+  final void Function(String? categoryName, JalaliDateFilter monthFilter)
       onCategorySelected;
 
   @override
@@ -68,26 +71,18 @@ class _HomeTabState extends State<HomeTab> {
     final List<UiAccount> accounts = m.accounts;
     final List<UiTransaction> transactions = m.recentTransactions(5);
     final List<CategoryExpenseSlice> slices = m.expenseBreakdown(_selectedMonth);
+    final BudgetState budgetState = context.watch<BudgetBloc>().state;
+    final List<BudgetProgressItem> budgetItems = m.budgetProgress(
+      budgetState.budgets,
+      _selectedMonth,
+    );
     final int total = accounts.fold(0, (s, a) => s + a.balanceRial);
 
-    final SecurityState securityState = context.watch<SecurityBloc>().state;
+    final bool hideAmounts = context.select<SecurityBloc, bool>(
+      (b) => b.state.privacyModeEnabled,
+    );
 
-    return BlocListener<SecurityBloc, SecurityState>(
-      listenWhen: (prev, curr) =>
-          prev.feedbackVersion != curr.feedbackVersion &&
-          curr.feedbackMessage != null &&
-          !curr.isLocked,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(state.feedbackMessage!),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-      },
-      child: SafeArea(
+    return SafeArea(
       bottom: false,
       child: RefreshIndicator(
         onRefresh: () async {
@@ -140,60 +135,30 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                   ),
                   GlassBackdropGroup(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GlassButton.custom(
-                          useOwnLayer: true,
-                          width: 44,
-                          height: 44,
-                          stretch: 0.15,
-                          tintColor: securityState.isEnabled
-                              ? theme.colorScheme.primary.withValues(alpha: 0.20)
-                              : null,
-                          label: securityState.isEnabled
-                              ? 'غیرفعال کردن قفل امنیتی'
-                              : 'فعال کردن قفل امنیتی',
-                          onTap: () => context.read<SecurityBloc>().add(
-                            const SecurityLockToggled(),
-                          ),
-                          child: Icon(
-                            securityState.isEnabled
-                                ? Icons.lock_rounded
-                                : Icons.lock_open_rounded,
-                            size: 20,
-                            color: securityState.isEnabled
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurface,
-                          ),
+                    child: GlassButton.custom(
+                      useOwnLayer: true,
+                      width: 44,
+                      height: 44,
+                      stretch: 0.15,
+                      label: theme.brightness == Brightness.dark
+                          ? 'تغییر به حالت روشن'
+                          : 'تغییر به حالت تیره',
+                      onTap: () => context.read<ThemeBloc>().add(
+                        ThemeToggled(currentBrightness: theme.brightness),
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: Icon(
+                          theme.brightness == Brightness.dark
+                              ? Icons.light_mode_rounded
+                              : Icons.dark_mode_rounded,
+                          key: ValueKey(theme.brightness),
+                          size: 21,
+                          color: theme.brightness == Brightness.dark
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurface,
                         ),
-                        const SizedBox(width: 8),
-                        GlassButton.custom(
-                          useOwnLayer: true,
-                          width: 44,
-                          height: 44,
-                          stretch: 0.15,
-                          label: theme.brightness == Brightness.dark
-                              ? 'تغییر به حالت روشن'
-                              : 'تغییر به حالت تیره',
-                          onTap: () => context.read<ThemeBloc>().add(
-                            ThemeToggled(currentBrightness: theme.brightness),
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: Icon(
-                              theme.brightness == Brightness.dark
-                                  ? Icons.light_mode_rounded
-                                  : Icons.dark_mode_rounded,
-                              key: ValueKey(theme.brightness),
-                              size: 21,
-                              color: theme.brightness == Brightness.dark
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -214,6 +179,10 @@ class _HomeTabState extends State<HomeTab> {
               totalRial: total,
               incomeRial: m.monthIncome,
               expenseRial: m.monthExpense,
+              hidden: hideAmounts,
+              onToggleHidden: () => context.read<SecurityBloc>().add(
+                const SecurityPrivacyModeToggled(),
+              ),
             ),
             SectionHeader(
               title: 'حساب‌های من',
@@ -240,7 +209,10 @@ class _HomeTabState extends State<HomeTab> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: accounts.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) => AccountCard(account: accounts[i]),
+                  itemBuilder: (_, i) => AccountCard(
+                    account: accounts[i],
+                    hideAmounts: hideAmounts,
+                  ),
                 ),
               ),
             if (state.transactions.isNotEmpty) ...[
@@ -251,10 +223,30 @@ class _HomeTabState extends State<HomeTab> {
                     setState(() => _selectedMonth = month),
                 onPickCustomMonth: () => _pickCustomMonth(m),
                 slices: slices,
+                hideAmounts: hideAmounts,
                 onCategoryTap: (category) =>
                     widget.onCategorySelected(category, _selectedMonth),
               ),
             ],
+            SectionHeader(
+              title: 'بودجه ماهانه',
+              actionLabel: 'مدیریت بودجه',
+              onAction: () => showBudgetManageSheet(context),
+            ),
+            BudgetBarChartCard(
+              selectedMonth: _selectedMonth,
+              items: budgetItems,
+              hideAmounts: hideAmounts,
+              onManageTap: () => showBudgetManageSheet(context),
+              onEditBudget: (categoryId) => showBudgetManageSheet(
+                context,
+                initialCategoryId: categoryId,
+              ),
+              onBudgetTap: (item) => widget.onCategorySelected(
+                item.isOverall ? null : item.categoryId,
+                _selectedMonth,
+              ),
+            ),
             SectionHeader(
               title: 'آخرین تراکنش‌ها',
               actionLabel: 'همه',
@@ -276,12 +268,12 @@ class _HomeTabState extends State<HomeTab> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                   child: TransactionTile(
                     transaction: tx,
+                    hideAmounts: hideAmounts,
                     onTap: () => showTransactionEditSheet(context, tx),
                   ),
                 ),
           ],
         ),
-      ),
       ),
     );
   }

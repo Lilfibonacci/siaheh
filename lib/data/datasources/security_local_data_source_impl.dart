@@ -8,6 +8,7 @@ class SecurityLocalDataSourceImpl implements SecurityLocalDataSource {
 
   static const String metaBoxName = 'sync_meta';
   static const String _appLockKey = 'local_auth_enabled';
+  static const String _privacyModeKey = 'privacy_mode_enabled';
 
   final Box<dynamic> _metaBox;
 
@@ -24,4 +25,12 @@ class SecurityLocalDataSourceImpl implements SecurityLocalDataSource {
   @override
   Future<void> setAppLockEnabled(bool enabled) =>
       _metaBox.put(_appLockKey, enabled);
+
+  @override
+  bool get isPrivacyModeEnabled =>
+      (_metaBox.get(_privacyModeKey) as bool?) ?? false;
+
+  @override
+  Future<void> setPrivacyModeEnabled(bool enabled) =>
+      _metaBox.put(_privacyModeKey, enabled);
 }

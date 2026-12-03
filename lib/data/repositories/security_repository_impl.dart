@@ -17,6 +17,13 @@ class SecurityRepositoryImpl implements SecurityRepository {
       _localDataSource.setAppLockEnabled(enabled);
 
   @override
+  bool isPrivacyModeEnabled() => _localDataSource.isPrivacyModeEnabled;
+
+  @override
+  Future<void> setPrivacyModeEnabled(bool enabled) =>
+      _localDataSource.setPrivacyModeEnabled(enabled);
+
+  @override
   Future<bool> canAuthenticate() => _biometricDataSource.canAuthenticate();
 
   @override
