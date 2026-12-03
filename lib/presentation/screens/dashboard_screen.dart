@@ -7,10 +7,12 @@ import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/screens/tabs/bank_messages_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/home_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/senders_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/transactions_tab.dart';
+import 'package:siaheh/presentation/widgets/app_lock_overlay.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -33,6 +35,11 @@ class _DashboardScreenState extends State<DashboardScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<SecurityBloc>().add(const SecurityStarted());
+      }
+    });
   }
 
   @override
@@ -43,8 +50,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) {
+    if (!mounted) return;
+    if (state == AppLifecycleState.paused) {
+      context.read<SecurityBloc>().add(const SecurityAppPaused());
+    } else if (state == AppLifecycleState.resumed) {
       context.read<FinanceBloc>().add(const FinanceAppResumed());
+      context.read<SecurityBloc>().add(const SecurityAppResumed());
     }
   }
 
@@ -79,9 +90,18 @@ class _DashboardScreenState extends State<DashboardScreen>
     final Color unselectedColor = theme.colorScheme.onSurface.withValues(
       alpha: isDark ? 0.66 : 0.62,
     );
+    final bool showLockOverlay = context.select<SecurityBloc, bool>(
+      (bloc) => bloc.state.isEnabled && bloc.state.isLocked,
+    );
 
     return SiahehAmbientBackground(
-      child: Scaffold(
+      child: Stack(
+        children: [
+          AbsorbPointer(
+            absorbing: showLockOverlay,
+            child: ExcludeSemantics(
+              excluding: showLockOverlay,
+              child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,
         body: IndexedStack(
@@ -164,6 +184,11 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           ],
         ),
+      ),
+            ),
+          ),
+          if (showLockOverlay) const Positioned.fill(child: AppLockOverlay()),
+        ],
       ),
     );
   }

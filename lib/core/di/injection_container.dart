@@ -1,5 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:siaheh/data/datasources/biometric_data_source.dart';
+import 'package:siaheh/data/datasources/biometric_data_source_impl.dart';
+import 'package:siaheh/data/datasources/security_local_data_source.dart';
+import 'package:siaheh/data/datasources/security_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/sms_inbox_data_source.dart';
 import 'package:siaheh/data/datasources/sms_inbox_data_source_impl.dart';
 import 'package:siaheh/data/datasources/sms_local_data_source.dart';
@@ -11,8 +15,10 @@ import 'package:siaheh/data/parsers/expense_categorizer.dart';
 import 'package:siaheh/data/parsers/generic_sms_parser.dart';
 import 'package:siaheh/data/parsers/internal_transfer_detector.dart';
 import 'package:siaheh/data/parsers/sms_parser_pipeline.dart';
+import 'package:siaheh/data/repositories/security_repository_impl.dart';
 import 'package:siaheh/data/repositories/sms_repository_impl.dart';
 import 'package:siaheh/data/repositories/theme_repository_impl.dart';
+import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/repositories/sms_repository.dart';
 import 'package:siaheh/domain/repositories/theme_repository.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
@@ -30,9 +36,14 @@ import 'package:siaheh/domain/usecases/finance/save_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/sync_inbox_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/update_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/watch_incoming_messages_usecase.dart';
+import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
+import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
+import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/get_theme_preference_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/set_theme_preference_usecase.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
 final GetIt sl = GetIt.instance;
@@ -57,11 +68,14 @@ Future<void> _initDataSources() async {
     syncMeta: syncMetaBox,
   );
   final themeLocalDataSource = ThemeLocalDataSourceImpl(syncMetaBox);
+  final securityLocalDataSource = SecurityLocalDataSourceImpl(syncMetaBox);
 
   sl
     ..registerSingleton<SmsLocalDataSource>(smsLocalDataSource)
     ..registerSingleton<ThemeLocalDataSource>(themeLocalDataSource)
-    ..registerLazySingleton<SmsInboxDataSource>(SmsInboxDataSourceImpl.new);
+    ..registerSingleton<SecurityLocalDataSource>(securityLocalDataSource)
+    ..registerLazySingleton<SmsInboxDataSource>(SmsInboxDataSourceImpl.new)
+    ..registerLazySingleton<BiometricDataSource>(BiometricDataSourceImpl.new);
 }
 
 void _initParsers() {
@@ -86,6 +100,9 @@ void _initRepositories() {
     )
     ..registerLazySingleton<ThemeRepository>(
       () => ThemeRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<SecurityRepository>(
+      () => SecurityRepositoryImpl(sl(), sl()),
     );
 }
 
@@ -107,7 +124,11 @@ void _initUseCases() {
     ..registerLazySingleton(() => HasSmsPermissionUseCase(sl()))
     ..registerLazySingleton(() => RequestSmsPermissionUseCase(sl()))
     ..registerLazySingleton(() => GetThemePreferenceUseCase(sl()))
-    ..registerLazySingleton(() => SetThemePreferenceUseCase(sl()));
+    ..registerLazySingleton(() => SetThemePreferenceUseCase(sl()))
+    ..registerLazySingleton(() => GetAppLockEnabledUseCase(sl()))
+    ..registerLazySingleton(() => SetAppLockEnabledUseCase(sl()))
+    ..registerLazySingleton(() => CanAuthenticateUseCase(sl()))
+    ..registerLazySingleton(() => AuthenticateUserUseCase(sl()));
 }
 
 void _initBlocs() {
@@ -135,6 +156,14 @@ void _initBlocs() {
       () => ThemeBloc(
         getThemePreference: sl(),
         setThemePreference: sl(),
+      ),
+    )
+    ..registerLazySingleton<SecurityBloc>(
+      () => SecurityBloc(
+        getAppLockEnabled: sl(),
+        setAppLockEnabled: sl(),
+        canAuthenticate: sl(),
+        authenticateUser: sl(),
       ),
     );
 }

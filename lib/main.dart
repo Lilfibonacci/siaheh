@@ -7,6 +7,7 @@ import 'package:siaheh/core/theme/app_theme.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
 Future<void> main() async {
@@ -50,6 +51,7 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider.value(value: sl<FinanceBloc>()),
         BlocProvider.value(value: sl<ThemeBloc>()),
+        BlocProvider.value(value: sl<SecurityBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp.router(

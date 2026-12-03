@@ -5,6 +5,7 @@ import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
@@ -69,7 +70,24 @@ class _HomeTabState extends State<HomeTab> {
     final List<CategoryExpenseSlice> slices = m.expenseBreakdown(_selectedMonth);
     final int total = accounts.fold(0, (s, a) => s + a.balanceRial);
 
-    return SafeArea(
+    final SecurityState securityState = context.watch<SecurityBloc>().state;
+
+    return BlocListener<SecurityBloc, SecurityState>(
+      listenWhen: (prev, curr) =>
+          prev.feedbackVersion != curr.feedbackVersion &&
+          curr.feedbackMessage != null &&
+          !curr.isLocked,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(state.feedbackMessage!),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      },
+      child: SafeArea(
       bottom: false,
       child: RefreshIndicator(
         onRefresh: () async {
@@ -121,29 +139,61 @@ class _HomeTabState extends State<HomeTab> {
                       ],
                     ),
                   ),
-                  GlassButton.custom(
-                    useOwnLayer: true,
-                    width: 44,
-                    height: 44,
-                    stretch: 0.15,
-                    label: theme.brightness == Brightness.dark
-                        ? 'تغییر به حالت روشن'
-                        : 'تغییر به حالت تیره',
-                    onTap: () => context.read<ThemeBloc>().add(
-                      ThemeToggled(currentBrightness: theme.brightness),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      child: Icon(
-                        theme.brightness == Brightness.dark
-                            ? Icons.light_mode_rounded
-                            : Icons.dark_mode_rounded,
-                        key: ValueKey(theme.brightness),
-                        size: 21,
-                        color: theme.brightness == Brightness.dark
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface,
-                      ),
+                  GlassBackdropGroup(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GlassButton.custom(
+                          useOwnLayer: true,
+                          width: 44,
+                          height: 44,
+                          stretch: 0.15,
+                          tintColor: securityState.isEnabled
+                              ? theme.colorScheme.primary.withValues(alpha: 0.20)
+                              : null,
+                          label: securityState.isEnabled
+                              ? 'غیرفعال کردن قفل امنیتی'
+                              : 'فعال کردن قفل امنیتی',
+                          onTap: () => context.read<SecurityBloc>().add(
+                            const SecurityLockToggled(),
+                          ),
+                          child: Icon(
+                            securityState.isEnabled
+                                ? Icons.lock_rounded
+                                : Icons.lock_open_rounded,
+                            size: 20,
+                            color: securityState.isEnabled
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GlassButton.custom(
+                          useOwnLayer: true,
+                          width: 44,
+                          height: 44,
+                          stretch: 0.15,
+                          label: theme.brightness == Brightness.dark
+                              ? 'تغییر به حالت روشن'
+                              : 'تغییر به حالت تیره',
+                          onTap: () => context.read<ThemeBloc>().add(
+                            ThemeToggled(currentBrightness: theme.brightness),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: Icon(
+                              theme.brightness == Brightness.dark
+                                  ? Icons.light_mode_rounded
+                                  : Icons.dark_mode_rounded,
+                              key: ValueKey(theme.brightness),
+                              size: 21,
+                              color: theme.brightness == Brightness.dark
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -231,6 +281,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
           ],
         ),
+      ),
       ),
     );
   }

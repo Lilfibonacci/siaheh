@@ -14,12 +14,19 @@ import 'package:siaheh/domain/entities/category_rule.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
+import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/repositories/sms_repository.dart';
+import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
+import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
+import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
+import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
+import 'package:siaheh/presentation/widgets/app_lock_overlay.dart';
 import 'package:siaheh/presentation/widgets/balance_header_card.dart';
 import 'package:siaheh/presentation/widgets/expense_donut.dart';
 import 'package:siaheh/presentation/widgets/transaction_tile.dart';
@@ -129,12 +136,39 @@ class _TestSmsRepository implements SmsRepository {
   void dispose() => _incoming.close();
 }
 
+class _FakeTestSecurityRepository implements SecurityRepository {
+  _FakeTestSecurityRepository({
+    this.enabled = true,
+    this.authResult = false,
+  });
+
+  bool enabled;
+  bool authResult;
+
+  @override
+  bool isAppLockEnabled() => enabled;
+
+  @override
+  Future<void> setAppLockEnabled(bool value) async {
+    enabled = value;
+  }
+
+  @override
+  Future<bool> canAuthenticate() async => true;
+
+  @override
+  Future<bool> authenticate({required String localizedReason}) async =>
+      authResult;
+}
+
 Widget _buildHarness(
   FinanceBloc bloc,
   ThemeMode mode, {
   ThemeBloc? themeBloc,
+  SecurityBloc? securityBloc,
 }) {
   final effectiveThemeBloc = themeBloc ?? ThemeBloc(initialMode: mode);
+  final effectiveSecurityBloc = securityBloc ?? SecurityBloc();
   return LiquidGlassWidgets.wrap(
     brightnessResolver: Theme.maybeBrightnessOf,
     theme: SiahehGlass.themeData,
@@ -142,6 +176,7 @@ Widget _buildHarness(
       providers: [
         BlocProvider.value(value: bloc),
         BlocProvider.value(value: effectiveThemeBloc),
+        BlocProvider.value(value: effectiveSecurityBloc),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp(
@@ -177,6 +212,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GlassTabBar), findsOneWidget);
+    expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(AccountCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
@@ -323,6 +359,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GlassTabBar), findsOneWidget);
+    expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
 
@@ -346,5 +383,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(themeBloc.state.mode, ThemeMode.light);
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+  });
+
+  testWidgets('AppLockOverlay obscures dashboard when enabled and unlocks on auth', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repo = _TestSmsRepository();
+    final secRepo = _FakeTestSecurityRepository(enabled: true, authResult: false);
+    final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+    final secBloc = SecurityBloc(
+      getAppLockEnabled: GetAppLockEnabledUseCase(secRepo),
+      setAppLockEnabled: SetAppLockEnabledUseCase(secRepo),
+      canAuthenticate: CanAuthenticateUseCase(secRepo),
+      authenticateUser: AuthenticateUserUseCase(secRepo),
+    );
+    addTearDown(() {
+      bloc.close();
+      secBloc.close();
+      repo.dispose();
+    });
+
+    await tester.pumpWidget(
+      _buildHarness(bloc, ThemeMode.dark, securityBloc: secBloc),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppLockOverlay), findsOneWidget);
+    expect(find.text('سیاهه قفل است'), findsOneWidget);
+    expect(find.text('باز کردن قفل'), findsOneWidget);
+
+    secRepo.authResult = true;
+    await tester.tap(find.text('باز کردن قفل'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppLockOverlay), findsNothing);
+    expect(find.byType(BalanceHeaderCard), findsOneWidget);
   });
 }
