@@ -8,12 +8,14 @@ class AccountCard extends StatelessWidget {
   const AccountCard({
     super.key,
     required this.account,
+    this.width = 160,
     this.hideAmounts = false,
   });
 
   static final RegExp _fourDigits = RegExp(r'^\d{4}$');
 
   final UiAccount account;
+  final double width;
   final bool hideAmounts;
 
   @override
@@ -26,16 +28,16 @@ class AccountCard extends StatelessWidget {
         : 'حساب ${PersianFormat.digits(account.last4)}';
 
     return SiahehGlassCard(
-      width: 204,
+      width: width,
       radius: 22,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              BankLogo(bankKey: account.bank.key, size: 40),
-              const SizedBox(width: 10),
+              BankLogo(bankKey: account.bank.key, size: 34),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   account.bank.name,
@@ -69,7 +71,7 @@ class AccountCard extends StatelessWidget {
                     hideAmounts
                         ? '••••••'
                         : PersianFormat.toman(account.balanceRial),
-                    style: theme.textTheme.titleLarge?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),

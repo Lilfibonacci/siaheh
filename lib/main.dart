@@ -63,6 +63,7 @@ class _MyAppState extends State<MyApp> {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeState.mode,
+          themeAnimationDuration: Duration.zero,
           routerConfig: appRouter,
           builder: (context, child) =>
               Directionality(textDirection: TextDirection.rtl, child: child!),

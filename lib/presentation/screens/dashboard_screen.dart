@@ -123,39 +123,55 @@ class _DashboardScreenState extends State<DashboardScreen>
         body: IndexedStack(
           index: _index,
           children: [
-            HomeTab(
-              onSeeAllTransactions: () {
-                setState(() {
-                  _selectedCategoryFilter = null;
-                  _selectedDateFilter = const JalaliDateFilter.all();
-                  _dateFilterVersion++;
-                });
-                _selectTab(1);
-              },
-              onSeeAllMessages: () => _selectTab(2),
-              onCategorySelected: _openCategoryTransactions,
+            TickerMode(
+              enabled: _index == 0,
+              child: HomeTab(
+                onSeeAllTransactions: () {
+                  setState(() {
+                    _selectedCategoryFilter = null;
+                    _selectedDateFilter = const JalaliDateFilter.all();
+                    _dateFilterVersion++;
+                  });
+                  _selectTab(1);
+                },
+                onSeeAllMessages: () => _selectTab(2),
+                onCategorySelected: _openCategoryTransactions,
+              ),
             ),
-            _mountedTabs.contains(1)
-                ? TransactionsTab(
-                    categoryFilter: _selectedCategoryFilter,
-                    externalDateFilter: _selectedDateFilter,
-                    externalDateFilterVersion: _dateFilterVersion,
-                    onCategoryFilterChanged: (category) =>
-                        setState(() => _selectedCategoryFilter = category),
-                  )
-                : const SizedBox.shrink(),
-            _mountedTabs.contains(2)
-                ? const BankMessagesTab()
-                : const SizedBox.shrink(),
-            _mountedTabs.contains(3)
-                ? const SendersTab()
-                : const SizedBox.shrink(),
-            _mountedTabs.contains(4)
-                ? SettingsTab(onOpenSenders: () => _selectTab(3))
-                : const SizedBox.shrink(),
+            TickerMode(
+              enabled: _index == 1,
+              child: _mountedTabs.contains(1)
+                  ? TransactionsTab(
+                      categoryFilter: _selectedCategoryFilter,
+                      externalDateFilter: _selectedDateFilter,
+                      externalDateFilterVersion: _dateFilterVersion,
+                      onCategoryFilterChanged: (category) =>
+                          setState(() => _selectedCategoryFilter = category),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(
+              enabled: _index == 2,
+              child: _mountedTabs.contains(2)
+                  ? const BankMessagesTab()
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(
+              enabled: _index == 3,
+              child: _mountedTabs.contains(3)
+                  ? const SendersTab()
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(
+              enabled: _index == 4,
+              child: _mountedTabs.contains(4)
+                  ? SettingsTab(onOpenSenders: () => _selectTab(3))
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
-        bottomNavigationBar: GlassTabBar.bottom(
+        bottomNavigationBar: RepaintBoundary(
+          child: GlassTabBar.bottom(
           selectedIndex: _index,
           onTabSelected: _selectTab,
           barHeight: 66,
@@ -207,6 +223,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               label: 'تنظیمات',
             ),
           ],
+        ),
         ),
       ),
               ),

@@ -7,7 +7,6 @@ import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
-import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
@@ -134,33 +133,6 @@ class _HomeTabState extends State<HomeTab> {
                       ],
                     ),
                   ),
-                  GlassBackdropGroup(
-                    child: GlassButton.custom(
-                      useOwnLayer: true,
-                      width: 44,
-                      height: 44,
-                      stretch: 0.15,
-                      label: theme.brightness == Brightness.dark
-                          ? 'تغییر به حالت روشن'
-                          : 'تغییر به حالت تیره',
-                      onTap: () => context.read<ThemeBloc>().add(
-                        ThemeToggled(currentBrightness: theme.brightness),
-                      ),
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        child: Icon(
-                          theme.brightness == Brightness.dark
-                              ? Icons.light_mode_rounded
-                              : Icons.dark_mode_rounded,
-                          key: ValueKey(theme.brightness),
-                          size: 21,
-                          color: theme.brightness == Brightness.dark
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -202,18 +174,28 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               )
             else
-              SizedBox(
-                height: 144,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: accounts.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) => AccountCard(
-                    account: accounts[i],
-                    hideAmounts: hideAmounts,
-                  ),
-                ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final double accountCardWidth =
+                      ((constraints.maxWidth - 40 - 12) / 2).clamp(
+                        136.0,
+                        220.0,
+                      );
+                  return SizedBox(
+                    height: 138,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: accounts.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => AccountCard(
+                        account: accounts[i],
+                        width: accountCardWidth,
+                        hideAmounts: hideAmounts,
+                      ),
+                    ),
+                  );
+                },
               ),
             if (state.transactions.isNotEmpty) ...[
               const SectionHeader(title: 'هزینه‌ها بر اساس دسته'),

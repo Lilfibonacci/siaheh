@@ -211,6 +211,7 @@ Widget _buildHarness(
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeState.mode,
+          themeAnimationDuration: Duration.zero,
           builder: (context, child) =>
               Directionality(textDirection: TextDirection.rtl, child: child!),
           home: const DashboardScreen(),
@@ -397,22 +398,28 @@ void main() {
     final Text lightLabel = tester.widget<Text>(find.text('موجودی کل'));
     expect(lightLabel.style?.color?.computeLuminance(), lessThan(0.25));
 
-    // Toggle theme from Light -> Dark via the HomeTab header icon button.
-    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.dark_mode_rounded));
+    // Theme toggle button has been removed from HomeTab header.
+    expect(find.byIcon(Icons.dark_mode_rounded), findsNothing);
+    expect(find.byIcon(Icons.light_mode_rounded), findsNothing);
+
+    // Switch Light -> Dark via SettingsTab segmented control and verify Home updates.
+    await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تیره'));
     await tester.pumpAndSettle();
     expect(themeBloc.state.mode, ThemeMode.dark);
-    expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
 
-    // BalanceHeaderCard should flip to luminous light ink on dark obsidian card.
+    await tester.tap(find.text('خانه').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
     final Text darkLabel = tester.widget<Text>(find.text('موجودی کل'));
     expect(darkLabel.style?.color?.computeLuminance(), greaterThan(0.75));
 
-    // Toggle back Dark -> Light.
-    await tester.tap(find.byIcon(Icons.light_mode_rounded));
+    // Switch back Dark -> Light via SettingsTab.
+    await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('روشن'));
     await tester.pumpAndSettle();
     expect(themeBloc.state.mode, ThemeMode.light);
-    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
   });
 
   testWidgets('AppLockOverlay obscures dashboard when enabled and unlocks on auth', (

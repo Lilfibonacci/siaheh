@@ -108,13 +108,16 @@ class SettingsTab extends StatelessWidget {
           const SectionHeader(title: 'ظاهر و نمایش'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: SiahehGlassCard(
-              radius: 24,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SiahehGlassCard(
+                  radius: 22,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
                     children: [
                       _IconBadge(
                         icon: Icons.palette_outlined,
@@ -142,48 +145,51 @@ class SettingsTab extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  GlassInteractionSilence(
-                    child: GlassSegmentedControl(
-                      useOwnLayer: true,
-                      height: 42,
-                      borderRadius: 21,
-                      selectedIndex: themeSegmentIndex,
-                      onSegmentSelected: (idx) {
-                        final mode = switch (idx) {
-                          0 => ThemeMode.system,
-                          1 => ThemeMode.light,
-                          _ => ThemeMode.dark,
-                        };
-                        context.read<ThemeBloc>().add(ThemeSelected(mode));
-                      },
-                      backgroundColor: isDark
-                          ? Colors.white.withValues(alpha: 0.07)
-                          : Colors.black.withValues(alpha: 0.05),
-                      indicatorColor: isDark
-                          ? scheme.primary.withValues(alpha: 0.28)
-                          : Colors.white.withValues(alpha: 0.94),
-                      selectedTextStyle: TextStyle(
-                        fontFamily: AppFonts.family,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? scheme.primary : scheme.onSurface,
-                      ),
-                      unselectedTextStyle: TextStyle(
-                        fontFamily: AppFonts.family,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: scheme.onSurface.withValues(alpha: 0.68),
-                      ),
-                      segments: const [
-                        GlassSegment(label: 'سیستم'),
-                        GlassSegment(label: 'روشن'),
-                        GlassSegment(label: 'تیره'),
-                      ],
+                ),
+                const SizedBox(height: 10),
+                RepaintBoundary(
+                  child: GlassSegmentedControl(
+                    useOwnLayer: true,
+                    quality: GlassQuality.standard,
+                    maskingQuality: MaskingQuality.off,
+                    interactionBehavior: GlassInteractionBehavior.scaleOnly,
+                    height: 44,
+                    borderRadius: 22,
+                    selectedIndex: themeSegmentIndex,
+                    onSegmentSelected: (idx) {
+                      final mode = switch (idx) {
+                        0 => ThemeMode.system,
+                        1 => ThemeMode.light,
+                        _ => ThemeMode.dark,
+                      };
+                      context.read<ThemeBloc>().add(ThemeSelected(mode));
+                    },
+                    backgroundColor: isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : Colors.black.withValues(alpha: 0.05),
+                    indicatorColor: isDark
+                        ? scheme.primary.withValues(alpha: 0.28)
+                        : Colors.white.withValues(alpha: 0.94),
+                    selectedTextStyle: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? scheme.primary : scheme.onSurface,
                     ),
+                    unselectedTextStyle: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: scheme.onSurface.withValues(alpha: 0.68),
+                    ),
+                    segments: const [
+                      GlassSegment(label: 'سیستم'),
+                      GlassSegment(label: 'روشن'),
+                      GlassSegment(label: 'تیره'),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SectionHeader(title: 'امنیت و حریم خصوصی'),
