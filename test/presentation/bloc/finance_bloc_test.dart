@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'package:siaheh/core/error/failure.dart';
 import 'package:siaheh/domain/entities/category_ids.dart';
+import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
 import 'package:siaheh/data/parsers/internal_transfer_detector.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
 import 'package:siaheh/domain/entities/bank_transaction.dart';
@@ -99,7 +100,12 @@ class _FakeSmsRepository implements SmsRepository {
     bool applyToSimilar = false,
   }) async {
     final idx = txs.indexWhere((t) => t.id == tx.id);
-    if (idx >= 0) txs[idx] = tx;
+    if (idx >= 0) {
+      txs[idx] = tx;
+    } else {
+      txs.insert(0, tx);
+    }
+    txs.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     return const Right(unit);
   }
 
@@ -429,5 +435,44 @@ void main() {
     expect(mehrSlices.first.amountRial, 500000);
     expect(mapper.expenseCountsByYearMonth[1404]?[7], 1);
     expect(mapper.expenseCountsByYearMonth[1403]?[12], 1);
+  });
+
+  test('FinanceTransactionAdded saves manual cash entry without creating an account card', () async {
+    final now = DateTime.now();
+    final manualCashTx = BankTransaction(
+      id: 'manual_1',
+      bankKey: IranianBankRegistry.cashKey,
+      accountNumber: 'نقدی',
+      senderNumber: BankTransaction.manualSenderId,
+      amountRial: 850000,
+      type: TransactionType.expense,
+      occurredAt: now,
+      rawBody: '',
+      categoryId: CategoryIds.food,
+      title: 'نانوایی',
+      userEdited: true,
+    );
+
+    bloc.add(FinanceTransactionAdded(manualCashTx));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(bloc.state.transactions.length, 1);
+    expect(bloc.state.transactions.first.isManual, isTrue);
+    expect(bloc.state.transactions.first.userEdited, isTrue);
+
+    final mapper = FinanceMapper.of(bloc.state);
+    expect(mapper.accounts, isEmpty);
+    expect(mapper.detectedBanks, isEmpty);
+    expect(
+      mapper.transactionFilterBanks.any(
+        (b) => b.key == IranianBankRegistry.cashKey,
+      ),
+      isTrue,
+    );
+    expect(mapper.monthExpense, 850000);
+    expect(
+      mapper.expenseBreakdown(JalaliDateFilter.thisMonth(now)).first.category.name,
+      CategoryIds.food,
+    );
   });
 }

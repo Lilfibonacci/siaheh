@@ -99,7 +99,7 @@ class _TestSmsRepository implements SmsRepository {
 
   @override
   Future<Either<Failure, List<BankTransaction>>> getTransactions() async =>
-      Right(_txs);
+      Right(List.of(_txs));
 
   @override
   Future<Either<Failure, List<CustomCategory>>> getCustomCategories() async =>
@@ -130,7 +130,16 @@ class _TestSmsRepository implements SmsRepository {
   Future<Either<Failure, Unit>> updateTransaction(
     BankTransaction tx, {
     bool applyToSimilar = false,
-  }) async => const Right(unit);
+  }) async {
+    final idx = _txs.indexWhere((t) => t.id == tx.id);
+    if (idx >= 0) {
+      _txs[idx] = tx;
+    } else {
+      _txs.insert(0, tx);
+    }
+    _txs.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteTransaction(String id) async =>
@@ -617,5 +626,64 @@ void main() {
     await tester.tap(find.text('خانه').last, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.text('••••••••'), findsOneWidget);
+  });
+
+  testWidgets('Manual transaction sheet adds cash expense from TransactionsTab cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repo = _TestSmsRepository();
+    final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+    addTearDown(() {
+      bloc.close();
+      repo.dispose();
+    });
+
+    await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark));
+    await tester.pumpAndSettle();
+
+    // Switch to Transactions tab and tap '+' manual entry button
+    await tester.tap(find.text('تراکنش‌ها').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت تراکنش دستی'), findsOneWidget);
+    expect(tester.getSize(find.byType(GlassSheet)).height, lessThan(780 * 0.85));
+
+    // Check inline Jalali date picker switches cleanly inside the same sheet
+    await tester.ensureVisible(find.text('انتخاب تاریخ'));
+    await tester.tap(find.text('انتخاب تاریخ'));
+    await tester.pumpAndSettle();
+    expect(find.text('انتخاب تاریخ شمسی'), findsOneWidget);
+    await tester.tap(find.text('تأیید تاریخ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ثبت تراکنش دستی'), findsOneWidget);
+
+    // Switch back to امروز and enter Persian digits amount + title
+    await tester.ensureVisible(find.text('امروز').last);
+    await tester.tap(find.text('امروز').last);
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(EditableText);
+    await tester.enterText(fields.at(0), '۸۵٬۰۰۰');
+    await tester.enterText(fields.at(1), 'نانوایی');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ثبت تراکنش'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ثبت تراکنش دستی'), findsNothing);
+    expect(find.text('نانوایی'), findsOneWidget);
+
+    // Verify HomeTab keeps only the original SMS AccountCard (no extra cash account card)
+    await tester.tap(find.text('خانه').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountCard), findsOneWidget);
   });
 }

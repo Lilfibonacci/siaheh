@@ -97,6 +97,16 @@ final class FinanceTransactionUpdated extends FinanceEvent {
   List<Object?> get props => [transaction, applyToSimilar];
 }
 
+/// User manually creates a cash or account-linked expense/income transaction.
+final class FinanceTransactionAdded extends FinanceEvent {
+  const FinanceTransactionAdded(this.transaction);
+
+  final BankTransaction transaction;
+
+  @override
+  List<Object?> get props => [transaction];
+}
+
 /// User deletes a parsed transaction.
 final class FinanceTransactionDeleted extends FinanceEvent {
   const FinanceTransactionDeleted(this.id);

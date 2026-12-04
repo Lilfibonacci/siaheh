@@ -1,4 +1,5 @@
 import 'package:siaheh/domain/repositories/sms_repository.dart';
+import 'package:siaheh/domain/usecases/finance/add_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_transaction_usecase.dart';
@@ -27,6 +28,7 @@ FinanceBloc createFinanceBloc(SmsRepository repo) => FinanceBloc(
   saveSender: SaveSenderUseCase(repo),
   deleteSender: DeleteSenderUseCase(repo),
   updateTransaction: UpdateTransactionUseCase(repo),
+  addTransaction: AddTransactionUseCase(repo),
   deleteTransaction: DeleteTransactionUseCase(repo),
   saveCustomCategory: SaveCustomCategoryUseCase(repo),
   deleteCustomCategory: DeleteCustomCategoryUseCase(repo),

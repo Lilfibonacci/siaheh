@@ -62,7 +62,13 @@ class BankTransaction extends Equatable {
   /// number.
   static const String defaultAccountLabel = 'اصلی';
 
+  /// Sender identifier assigned to user-entered manual transactions.
+  static const String manualSenderId = '__manual__';
+
   static final RegExp _nonDigit = RegExp(r'\D');
+
+  /// Whether this transaction was manually entered by the user (not parsed from SMS).
+  bool get isManual => smsId == null && senderNumber == manualSenderId;
 
   /// Globally unique account key across multiple banks.
   String get accountKey => '${bankKey}_$accountNumber';

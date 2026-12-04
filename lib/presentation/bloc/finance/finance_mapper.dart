@@ -106,6 +106,7 @@ class FinanceMapper {
     final balanceByKey = <String, int>{};
 
     for (final t in activeTransactions) {
+      if (t.bankKey == IranianBankRegistry.cashKey) continue;
       final k = _canonicalAccountKey(t);
       final existing = latestByKey[k];
       if (existing == null ||
@@ -164,6 +165,19 @@ class FinanceMapper {
       for (final a in accounts) a.bank.key,
     };
     return keys.map(bank).toList()..sort((a, b) => a.name.compareTo(b.name));
+  }();
+
+  /// Filter options for [TransactionsTab]: all detected banks plus `'نقدی / دستی'`
+  /// whenever any manual cash transaction exists.
+  late final List<UiBank> transactionFilterBanks = () {
+    final hasCash = activeTransactions.any(
+      (t) => t.bankKey == IranianBankRegistry.cashKey,
+    );
+    if (!hasCash) return detectedBanks;
+    return List<UiBank>.unmodifiable([
+      ...detectedBanks,
+      bank(IranianBankRegistry.cashKey),
+    ]);
   }();
 
   /// Converts only the first [limit] transactions (fast path for HomeTab).

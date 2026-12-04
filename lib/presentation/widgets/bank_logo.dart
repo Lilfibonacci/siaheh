@@ -12,6 +12,25 @@ class BankLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    if (bankKey == IranianBankRegistry.cashKey) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: scheme.secondary.withValues(alpha: 0.16),
+          shape: BoxShape.circle,
+          border: Border.all(color: scheme.secondary.withValues(alpha: 0.35)),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.payments_rounded,
+          size: size * 0.54,
+          color: scheme.secondary,
+        ),
+      );
+    }
+
     final bool hasLogo = IranianBankRegistry.hasLogo(bankKey);
     return Container(
       width: size,

@@ -8,9 +8,17 @@ class IranianBankRegistry {
 
   static const String unknownKey = 'unknown';
 
+  static const String cashKey = 'cash';
+
   static const BankInfo unknownBank = BankInfo(
     key: unknownKey,
     name: 'بانک ناشناس',
+    hasLogoAsset: false,
+  );
+
+  static const BankInfo cashBank = BankInfo(
+    key: cashKey,
+    name: 'نقدی / دستی',
     hasLogoAsset: false,
   );
 
@@ -471,8 +479,12 @@ class IranianBankRegistry {
       for (final num in bank.numericSenders) stripIranPrefix(num): bank,
   };
 
-  /// Returns the [BankInfo] for [key], or [unknownBank] if not registered.
-  static BankInfo byKey(String key) => _byKeyMap[key] ?? unknownBank;
+  /// Returns the [BankInfo] for [key], [cashBank] for cash entries, or
+  /// [unknownBank] if not registered.
+  static BankInfo byKey(String key) {
+    if (key == cashKey) return cashBank;
+    return _byKeyMap[key] ?? unknownBank;
+  }
 
   /// Whether `assets/icons/banks/$key.svg` exists.
   static bool hasLogo(String key) => _byKeyMap[key]?.hasLogoAsset ?? false;

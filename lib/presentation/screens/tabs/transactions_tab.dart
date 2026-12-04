@@ -10,6 +10,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
+import 'package:siaheh/presentation/widgets/add_transaction_sheet.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
 import 'package:siaheh/presentation/widgets/filter_sheets.dart';
 import 'package:siaheh/presentation/widgets/jalali_period_picker.dart';
@@ -76,7 +77,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
         categoryName: widget.categoryFilter,
         dateFilter: _dateFilter,
       ),
-      banks: mapper.detectedBanks,
+      banks: mapper.transactionFilterBanks,
       categories: mapper.allCategories,
       countsByYearMonth: mapper.transactionCountsByYearMonth,
       reviewCount: reviewCount,
@@ -213,6 +214,22 @@ class _TransactionsTabState extends State<TransactionsTab> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      GlassButton.custom(
+                        useOwnLayer: true,
+                        quality: GlassQuality.standard,
+                        width: 44,
+                        height: 44,
+                        stretch: 0.15,
+                        tintColor: scheme.primary.withValues(alpha: 0.20),
+                        label: 'افزودن تراکنش دستی',
+                        onTap: () => showAddTransactionSheet(context),
+                        child: Icon(
+                          Icons.add_rounded,
+                          size: 22,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       FilterActionButton(
                         activeCount: activeFilterCount,
                         onTap: () => _openFilterSheet(mapper),

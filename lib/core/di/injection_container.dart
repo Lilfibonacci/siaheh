@@ -28,6 +28,7 @@ import 'package:siaheh/domain/repositories/theme_repository.dart';
 import 'package:siaheh/domain/usecases/budget/delete_budget_usecase.dart';
 import 'package:siaheh/domain/usecases/budget/get_budgets_usecase.dart';
 import 'package:siaheh/domain/usecases/budget/save_budget_usecase.dart';
+import 'package:siaheh/domain/usecases/finance/add_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_transaction_usecase.dart';
@@ -132,6 +133,7 @@ void _initUseCases() {
     ..registerLazySingleton(() => SaveSenderUseCase(sl()))
     ..registerLazySingleton(() => DeleteSenderUseCase(sl()))
     ..registerLazySingleton(() => UpdateTransactionUseCase(sl()))
+    ..registerLazySingleton(() => AddTransactionUseCase(sl()))
     ..registerLazySingleton(() => DeleteTransactionUseCase(sl()))
     ..registerLazySingleton(() => SaveCustomCategoryUseCase(sl()))
     ..registerLazySingleton(() => DeleteCustomCategoryUseCase(sl()))
@@ -164,6 +166,7 @@ void _initBlocs() {
         saveSender: sl(),
         deleteSender: sl(),
         updateTransaction: sl(),
+        addTransaction: sl(),
         deleteTransaction: sl(),
         saveCustomCategory: sl(),
         deleteCustomCategory: sl(),

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:siaheh/domain/usecases/usecase.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
+import 'package:siaheh/domain/usecases/finance/add_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_transaction_usecase.dart';
@@ -35,6 +36,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     required this._saveSender,
     required this._deleteSender,
     required this._updateTransaction,
+    required this._addTransaction,
     required this._deleteTransaction,
     required this._saveCustomCategory,
     required this._deleteCustomCategory,
@@ -51,6 +53,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     on<FinanceSenderToggled>(_onSenderToggled);
     on<FinanceSenderDeleted>(_onSenderDeleted);
     on<FinanceTransactionUpdated>(_onTransactionUpdated);
+    on<FinanceTransactionAdded>(_onTransactionAdded);
     on<FinanceTransactionDeleted>(_onTransactionDeleted);
     on<FinanceCustomCategoryAdded>(_onCustomCategoryAdded);
     on<FinanceCustomCategoryDeleted>(_onCustomCategoryDeleted);
@@ -65,6 +68,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
   final SaveSenderUseCase _saveSender;
   final DeleteSenderUseCase _deleteSender;
   final UpdateTransactionUseCase _updateTransaction;
+  final AddTransactionUseCase _addTransaction;
   final DeleteTransactionUseCase _deleteTransaction;
   final SaveCustomCategoryUseCase _saveCustomCategory;
   final DeleteCustomCategoryUseCase _deleteCustomCategory;
@@ -196,6 +200,14 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
         applyToSimilar: event.applyToSimilar,
       ),
     );
+    await _reloadLocal(emit);
+  }
+
+  Future<void> _onTransactionAdded(
+    FinanceTransactionAdded event,
+    Emitter<FinanceState> emit,
+  ) async {
+    await _addTransaction(event.transaction);
     await _reloadLocal(emit);
   }
 
