@@ -20,9 +20,14 @@ import 'package:siaheh/presentation/widgets/section_header.dart';
 /// Liquid Glass Settings tab centralizing appearance, security & privacy mode,
 /// offline finance/SMS tools, and about information.
 class SettingsTab extends StatelessWidget {
-  const SettingsTab({super.key, required this.onOpenSenders});
+  const SettingsTab({
+    super.key,
+    required this.onOpenSenders,
+    required this.onOpenMessages,
+  });
 
   final VoidCallback onOpenSenders;
+  final VoidCallback onOpenMessages;
 
   static const String _repoUrl = 'https://github.com/Lilfibonacci/siaheh';
 
@@ -304,6 +309,20 @@ class SettingsTab extends StatelessWidget {
                       color: scheme.onSurface.withValues(alpha: 0.48),
                     ),
                     onTap: onOpenSenders,
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
+                    icon: Icons.mark_email_unread_outlined,
+                    iconColor: scheme.primary,
+                    title: 'پیامک‌های بانکی',
+                    subtitle: PersianFormat.digits(
+                      '${mapper.activeBankMessages.length} پیامک شناسایی‌شده از بانک‌ها',
+                    ),
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      color: scheme.onSurface.withValues(alpha: 0.48),
+                    ),
+                    onTap: onOpenMessages,
                   ),
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(

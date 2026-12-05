@@ -16,18 +16,14 @@ import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
 import 'package:siaheh/presentation/widgets/expense_donut.dart';
 import 'package:siaheh/presentation/widgets/jalali_period_picker.dart';
 import 'package:siaheh/presentation/widgets/section_header.dart';
-import 'package:siaheh/presentation/widgets/transaction_edit_sheet.dart';
-import 'package:siaheh/presentation/widgets/transaction_tile.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({
     super.key,
-    required this.onSeeAllTransactions,
     required this.onSeeAllMessages,
     required this.onCategorySelected,
   });
 
-  final VoidCallback onSeeAllTransactions;
   final VoidCallback onSeeAllMessages;
   final void Function(String? categoryName, JalaliDateFilter monthFilter)
       onCategorySelected;
@@ -68,7 +64,6 @@ class _HomeTabState extends State<HomeTab> {
     final FinanceState state = context.watch<FinanceBloc>().state;
     final FinanceMapper m = FinanceMapper.of(state);
     final List<UiAccount> accounts = m.accounts;
-    final List<UiTransaction> transactions = m.recentTransactions(5);
     final List<CategoryExpenseSlice> slices = m.expenseBreakdown(_selectedMonth);
     final BudgetState budgetState = context.watch<BudgetBloc>().state;
     final List<BudgetProgressItem> budgetItems = m.budgetProgress(
@@ -229,31 +224,6 @@ class _HomeTabState extends State<HomeTab> {
                 _selectedMonth,
               ),
             ),
-            SectionHeader(
-              title: 'آخرین تراکنش‌ها',
-              actionLabel: 'همه',
-              onAction: widget.onSeeAllTransactions,
-            ),
-            if (transactions.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'هنوز تراکنشی ثبت نشده است.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                  ),
-                ),
-              )
-            else
-              for (final tx in transactions)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                  child: TransactionTile(
-                    transaction: tx,
-                    hideAmounts: hideAmounts,
-                    onTap: () => showTransactionEditSheet(context, tx),
-                  ),
-                ),
           ],
         ),
       ),

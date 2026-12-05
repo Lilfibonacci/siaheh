@@ -12,7 +12,9 @@ import 'package:siaheh/presentation/widgets/add_sender_sheet.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
 
 class SendersTab extends StatelessWidget {
-  const SendersTab({super.key});
+  const SendersTab({super.key, this.showBackButton = false});
+
+  final bool showBackButton;
 
   @override
   Widget build(BuildContext context) {
@@ -20,16 +22,41 @@ class SendersTab extends StatelessWidget {
     final ColorScheme scheme = theme.colorScheme;
     final FinanceState state = context.watch<FinanceBloc>().state;
     final List<UiSender> senders = FinanceMapper.of(state).senders;
+    final double bottomInset = showBackButton
+        ? MediaQuery.paddingOf(context).bottom
+        : 0;
 
     return SafeArea(
       bottom: false,
       child: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 176),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              16,
+              20,
+              showBackButton ? 104 + bottomInset : 176,
+            ),
             children: [
               Row(
                 children: [
+                  if (showBackButton) ...[
+                    GlassButton.custom(
+                      useOwnLayer: true,
+                      quality: GlassQuality.standard,
+                      width: 40,
+                      height: 40,
+                      stretch: 0.15,
+                      label: 'بازگشت',
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 20,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Text(
                       'منابع پیامک',
@@ -140,7 +167,7 @@ class SendersTab extends StatelessWidget {
           ),
           Positioned(
             left: 20,
-            bottom: 102,
+            bottom: showBackButton ? 20 + bottomInset : 102,
             child: GlassButton.custom(
               useOwnLayer: true,
               height: 52,

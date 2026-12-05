@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/domain/entities/bank_transaction.dart';
 import 'package:siaheh/domain/entities/category_ids.dart';
+import 'package:siaheh/domain/entities/custom_category.dart';
 import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/widgets/bank_logo.dart';
+import 'package:siaheh/presentation/widgets/create_category_dialog.dart';
 
 /// Opens a bounded Liquid Glass bottom sheet to manually record an expense or
 /// income transaction in cash (`نقدی / دستی`) or linked to an existing bank
@@ -108,6 +111,16 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
     }
     if (buffer.isEmpty) return null;
     return int.tryParse(buffer.toString());
+  }
+
+  Future<void> _openCreateCategoryDialog() async {
+    final CustomCategory? created = await showCreateCategoryDialog(context);
+    if (created == null || !mounted) return;
+    context.read<FinanceBloc>().add(FinanceCustomCategoryAdded(created));
+    setState(() {
+      _category = AppCategories.fromCustom(created);
+      _userPickedCategory = true;
+    });
   }
 
   DateTime _resolveOccurredAt() {
@@ -526,6 +539,24 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
                                             _userPickedCategory = true;
                                           }),
                                         ),
+                                      SiahehGlassChip(
+                                        selected: false,
+                                        accentColor: AppColors.transfer(
+                                          theme.brightness,
+                                        ),
+                                        icon: Icon(
+                                          Icons.add_rounded,
+                                          size: 16,
+                                          color: AppColors.transfer(
+                                            theme.brightness,
+                                          ),
+                                        ),
+                                        label: 'دسته جدید',
+                                        labelColor: AppColors.transfer(
+                                          theme.brightness,
+                                        ),
+                                        onTap: _openCreateCategoryDialog,
+                                      ),
                                     ],
                                   ),
                                 ),

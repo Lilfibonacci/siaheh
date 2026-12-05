@@ -242,6 +242,7 @@ void main() {
 
     expect(find.byType(GlassTabBar), findsOneWidget);
     expect(find.text('تنظیمات'), findsOneWidget);
+    expect(find.text('آخرین تراکنش‌ها'), findsNothing);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(AccountCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
@@ -257,9 +258,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('انتخاب ماه و سال'), findsNothing);
 
-    // Switch to Senders tab, verify compact GlassSwitch, and open AddSender glass sheet.
-    await tester.tap(find.text('منابع').first, warnIfMissed: false);
+    // Navigate via Settings -> Senders sub-page, verify GlassSwitch & AddSender sheet.
+    await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('منابع پیامک بانکی'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('منابع پیامک بانکی'));
+    await tester.pumpAndSettle();
+
     final GlassSwitch senderSwitch = tester.widget<GlassSwitch>(
       find.byType(GlassSwitch),
     );
@@ -274,8 +284,16 @@ void main() {
     Navigator.of(tester.element(find.text('افزودن سرشماره بانک'))).pop();
     await tester.pumpAndSettle();
 
-    // Switch to Bank Messages tab: no permanent chip lists initially; filters live in GlassSheet.
-    await tester.tap(find.text('پیامک‌ها').last, warnIfMissed: false);
+    // Return to Settings and open Bank Messages sub-page.
+    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('پیامک‌های بانکی'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('پیامک‌های بانکی'));
     await tester.pumpAndSettle();
     expect(find.text('پیامک‌های بانکی'), findsOneWidget);
     expect(find.byType(GlassChip), findsNothing);
@@ -316,6 +334,10 @@ void main() {
     await tester.tap(find.text('پاک کردن همه'));
     await tester.pumpAndSettle();
     expect(find.byType(GlassChip), findsNothing);
+
+    // Pop Bank Messages sub-page back to Settings, then switch to Transactions tab.
+    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.pumpAndSettle();
 
     // Switch to Transactions tab: clean header with FilterActionButton and unified GlassSheet.
     await tester.tap(find.text('تراکنش‌ها').last, warnIfMissed: false);
@@ -365,6 +387,8 @@ void main() {
     expect(find.byType(GlassSheet), findsOneWidget);
     expect(find.byType(GlassTextField), findsNWidgets(2));
     expect(find.text('ویرایش تراکنش'), findsOneWidget);
+    expect(find.text('دسته جدید'), findsOneWidget);
+    expect(tester.getSize(find.byType(GlassSheet)).height, lessThan(780 * 0.80));
   });
 
   testWidgets('Liquid Glass Dashboard renders cleanly in Light mode', (
@@ -391,6 +415,7 @@ void main() {
 
     expect(find.byType(GlassTabBar), findsOneWidget);
     expect(find.text('تنظیمات'), findsOneWidget);
+    expect(find.text('آخرین تراکنش‌ها'), findsNothing);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
 
@@ -510,6 +535,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GlassSheet), findsOneWidget);
     expect(find.text('مدیریت بودجه ماهانه'), findsOneWidget);
+    expect(find.text('سایر'), findsNothing);
+    expect(find.text('دسته جدید'), findsOneWidget);
+    expect(tester.getSize(find.byType(GlassSheet)).height, lessThan(780 * 0.80));
 
     await tester.tap(find.text('سقف کل ماه'));
     await tester.pumpAndSettle();

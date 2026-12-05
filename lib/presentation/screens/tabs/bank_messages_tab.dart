@@ -19,7 +19,9 @@ import 'package:siaheh/presentation/widgets/transaction_edit_sheet.dart';
 /// Dedicated inbox tab displaying ALL detected bank SMS across all banks
 /// (transactions, info alerts, OTPs, and unparsed financial messages).
 class BankMessagesTab extends StatefulWidget {
-  const BankMessagesTab({super.key});
+  const BankMessagesTab({super.key, this.showBackButton = false});
+
+  final bool showBackButton;
 
   @override
   State<BankMessagesTab> createState() => _BankMessagesTabState();
@@ -139,6 +141,23 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Row(
               children: [
+                if (widget.showBackButton) ...[
+                  GlassButton.custom(
+                    useOwnLayer: true,
+                    quality: GlassQuality.standard,
+                    width: 42,
+                    height: 42,
+                    stretch: 0.15,
+                    label: 'بازگشت',
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,11 +363,13 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
                             ],
                           )
                         : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(
+                            padding: EdgeInsets.fromLTRB(
                               20,
                               8,
                               20,
-                              SiahehGlass.floatingNavBottomInset,
+                              widget.showBackButton
+                                  ? MediaQuery.paddingOf(context).bottom + 32
+                                  : SiahehGlass.floatingNavBottomInset,
                             ),
                             itemCount: items.length,
                             itemBuilder: (_, i) {

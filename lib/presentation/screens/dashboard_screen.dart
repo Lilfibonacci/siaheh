@@ -67,6 +67,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     });
   }
 
+  void _openSubPage(Widget page) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SiahehAmbientBackground(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: page,
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openCategoryTransactions(
     String? categoryName,
     JalaliDateFilter monthFilter,
@@ -126,15 +139,8 @@ class _DashboardScreenState extends State<DashboardScreen>
             TickerMode(
               enabled: _index == 0,
               child: HomeTab(
-                onSeeAllTransactions: () {
-                  setState(() {
-                    _selectedCategoryFilter = null;
-                    _selectedDateFilter = const JalaliDateFilter.all();
-                    _dateFilterVersion++;
-                  });
-                  _selectTab(1);
-                },
-                onSeeAllMessages: () => _selectTab(2),
+                onSeeAllMessages: () =>
+                    _openSubPage(const BankMessagesTab(showBackButton: true)),
                 onCategorySelected: _openCategoryTransactions,
               ),
             ),
@@ -153,19 +159,13 @@ class _DashboardScreenState extends State<DashboardScreen>
             TickerMode(
               enabled: _index == 2,
               child: _mountedTabs.contains(2)
-                  ? const BankMessagesTab()
-                  : const SizedBox.shrink(),
-            ),
-            TickerMode(
-              enabled: _index == 3,
-              child: _mountedTabs.contains(3)
-                  ? const SendersTab()
-                  : const SizedBox.shrink(),
-            ),
-            TickerMode(
-              enabled: _index == 4,
-              child: _mountedTabs.contains(4)
-                  ? SettingsTab(onOpenSenders: () => _selectTab(3))
+                  ? SettingsTab(
+                      onOpenSenders: () =>
+                          _openSubPage(const SendersTab(showBackButton: true)),
+                      onOpenMessages: () => _openSubPage(
+                        const BankMessagesTab(showBackButton: true),
+                      ),
+                    )
                   : const SizedBox.shrink(),
             ),
           ],
@@ -175,7 +175,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           selectedIndex: _index,
           onTabSelected: _selectTab,
           barHeight: 66,
-          horizontalPadding: 12,
+          horizontalPadding: 16,
           verticalPadding: 12,
           settings: SiahehGlass.tabBarSettings(theme.brightness),
           interactionBehavior: GlassInteractionBehavior.scaleOnly,
@@ -185,12 +185,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           unselectedLabelColor: unselectedColor,
           selectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
           unselectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w500,
           ),
           indicatorColor: isDark
@@ -206,16 +206,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               icon: Icon(Icons.receipt_long_outlined),
               activeIcon: Icon(Icons.receipt_long_rounded),
               label: 'تراکنش‌ها',
-            ),
-            GlassTab(
-              icon: Icon(Icons.mark_email_unread_outlined),
-              activeIcon: Icon(Icons.mark_email_unread_rounded),
-              label: 'پیامک‌ها',
-            ),
-            GlassTab(
-              icon: Icon(Icons.tune_outlined),
-              activeIcon: Icon(Icons.tune_rounded),
-              label: 'منابع',
             ),
             GlassTab(
               icon: Icon(Icons.settings_outlined),
