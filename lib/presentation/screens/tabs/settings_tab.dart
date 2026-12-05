@@ -212,8 +212,8 @@ class SettingsTab extends StatelessWidget {
                     iconColor: scheme.primary,
                     title: 'قفل امنیتی برنامه',
                     subtitle: securityState.isEnabled
-                        ? 'فعال — قفل هنگام بازگشت به برنامه'
-                        : 'غیرفعال — ورود با اثرانگشت یا پین گوشی',
+                        ? 'فعال • قفل هنگام بازگشت به برنامه'
+                        : 'غیرفعال • ورود با اثرانگشت یا پین گوشی',
                     trailing: _CompactGlassSwitch(
                       value: securityState.isEnabled,
                       semanticLabel: 'قفل امنیتی برنامه',

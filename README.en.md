@@ -2,10 +2,10 @@
   <img src="assets/icons/app_logo.png" alt="Siaheh" width="128" />
   <h1>Siaheh | سیاهه</h1>
   <p>
-    <strong>100% offline smart personal finance &amp; bank account tracker powered by Iranian bank SMS parsing</strong>
+    <strong>100% offline smart personal finance, monthly budgets &amp; bank account tracker powered by Iranian bank SMS parsing</strong>
   </p>
   <p>
-    <em>Modern Liquid Glass UI • Full Jalali (Shamsi) calendar support • Zero servers, zero tracking</em>
+    <em>Modern Liquid Glass UI • Full Jalali (Shamsi) calendar support • Zero internet permission, zero servers</em>
   </p>
   <p>
     <a href="README.md">فارسی</a> | <strong>English</strong>
@@ -21,14 +21,22 @@
     <tr>
       <td align="center"><strong>Home (Dark Mode)</strong></td>
       <td align="center"><strong>Home (Light Mode)</strong></td>
-      <td align="center"><strong>Transactions</strong></td>
-      <td align="center"><strong>Bank Messages</strong></td>
+      <td align="center"><strong>Monthly Budgets &amp; 80% Alerts</strong></td>
     </tr>
     <tr>
-      <td><img src="docs/screenshots/home_dark.png" alt="Home screen - Dark mode" width="210" /></td>
-      <td><img src="docs/screenshots/home_light.png" alt="Home screen - Light mode" width="210" /></td>
-      <td><img src="docs/screenshots/transactions_dark.png" alt="Transactions screen" width="210" /></td>
-      <td><img src="docs/screenshots/messages_dark.png" alt="Bank SMS messages screen" width="210" /></td>
+      <td><img src="docs/screenshots/home_dark.png" alt="Home screen - Dark mode" width="230" /></td>
+      <td><img src="docs/screenshots/home_light.png" alt="Home screen - Light mode" width="230" /></td>
+      <td><img src="docs/screenshots/budget_dark.png" alt="Monthly budget bar chart with 80% alerts" width="230" /></td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Transactions &amp; Manual Entry</strong></td>
+      <td align="center"><strong>Settings, Privacy &amp; Security</strong></td>
+      <td align="center"><strong>Bank SMS Inbox</strong></td>
+    </tr>
+    <tr>
+      <td><img src="docs/screenshots/transactions_dark.png" alt="Transactions screen" width="230" /></td>
+      <td><img src="docs/screenshots/settings_dark.png" alt="Settings &amp; Privacy screen" width="230" /></td>
+      <td><img src="docs/screenshots/messages_dark.png" alt="Bank SMS messages screen" width="230" /></td>
     </tr>
   </table>
 </div>
@@ -37,16 +45,21 @@
 
 ## Key Features
 
-- **100% Offline & Private:** All SMS parsing, balance tracking, categorization, and storage run locally on-device with no internet permission or external servers.
-- **Automatic Iranian Bank & Account Detection:** Recognizes major Iranian banks and neo-banks (Melli, Mellat, BluBank, Saman, Pasargad, Tejarat, Saderat, Refah, Shahr, Sepah, Keshavarzi, Maskan, etc.) while accurately filtering out promotional messages and telecom operators.
+- **100% Offline & Zero Internet Permission:** All SMS parsing, balance tracking, categorization, budgeting, and local storage run exclusively on-device. The Android manifest declares zero `INTERNET` permission and strips unneeded plugin permissions (such as coarse location).
+- **Automatic Iranian Bank & Account Detection:** Recognizes major Iranian banks and neo-banks (Melli, Mellat, BluBank, Saman, Pasargad, Tejarat, Saderat, Refah, Shahr, Sepah, Keshavarzi, Maskan, etc.) while accurately filtering out ads and telecom operators, displayed as aligned dual-column Liquid Glass account cards.
+- **Monthly Category & Overall Budgets with 80% / 100% Alerts:**
+  - Set recurring Jalali monthly limits per category (including creating custom categories directly from the budget sheet) plus an optional **overall monthly spending cap**.
+  - Track usage on a **percentage `BarChart` (`fl_chart`)** with a dashed 80% warning threshold, color-coded bars (emerald `< 80%`, amber `80–99%`, crimson `≥ 100%`), Liquid Glass warning banners, and one-tap drill-down into matching transactions.
+- **Manual Expense & Income Entry:** Record cash (`نقدی / دستی`) or account-linked expenses and income directly from the Transactions tab—without altering SMS bank balances—using Today, Yesterday, or an inline Jalali calendar date picker.
+- **Biometric / Device-PIN App Lock & Global Privacy Mode:**
+  - Lock access automatically with fingerprint, face unlock, or device PIN (`local_auth`) on launch and when returning from the background.
+  - Persistent **Privacy Mode** masks all balances, card amounts, charts, and transaction totals app-wide (`••••`) with one tap.
 - **Smart Expense Categorization + OTP Correlation:**
-  - Automatically identifies Iranian merchants and services (Snapp, Tapsi, Digikala, Irancell, MCI, cafés, etc.) from transaction SMS text or correlated dynamic password (`رمز پویا` / OTP) SMS messages within a matching time window.
-  - Supports user-created custom categories with custom icons/colors and learned merchant rules for similar future transactions.
+  - Automatically identifies Iranian merchants and services (Snapp, Tapsi, Digikala, Irancell, MCI, cafés, etc.) from transaction SMS text or correlated dynamic password (`رمز پویا` / OTP) messages within a matching time window.
+  - Create custom categories with custom icons/colors across every picker, edit transactions in a bounded Liquid Glass sheet, and learn merchant rules for future similar transactions.
 - **Automatic Internal Transfer Detection:** Pairs debits and credits across the user's own accounts (including Shaparak transfer fees) so internal transfers do not inflate monthly income or expense totals.
-- **Interactive Donut Chart & Full Jalali Filtering:**
-  - Inspect spending breakdowns by category for any Jalali (Shamsi) month or year.
-  - Filter transactions and bank messages by Today, Last 7 Days, Month, or Year.
-- **60 FPS Liquid Glass UI (Dark & Light Themes):** Smooth glassmorphic interface supporting instant switching between Dark and Light modes.
+- **Interactive Donut Chart & Unified Jalali Filtering:** Explore spending breakdowns across any Jalali month or year alongside bounded Liquid Glass filter sheets (Jalali periods, transaction type, bank/cash source, and category).
+- **Streamlined 3-Tab Liquid Glass UI:** Clean bottom navigation (**Home**, **Transactions**, **Settings**) with lag-free 3-way Theme selection (**System / Light / Dark**) and sub-pages for **Bank SMS Messages** and **SMS Senders** inside Settings.
 
 ---
 
@@ -64,30 +77,31 @@ Download the APK matching your device ABI from [**Releases**](https://github.com
 
 ## Architecture & Tech Stack
 
-The project follows **Clean Architecture** with strict layer boundaries:
+The project strictly enforces **Clean Architecture** boundaries across every layer:
 
 ```text
 lib/
 ├── core/            # Dependency injection (di), failures (error), routing (router), themes, and shared utilities
 ├── domain/          # Pure Dart with zero Flutter or Data dependencies:
-│   ├── entities/    # Immutable domain entities & Jalali date filter
-│   ├── repositories/# Abstract repository contracts
-│   └── usecases/    # Base UseCase contracts (usecase.dart) + Finance & Theme use cases
+│   ├── entities/    # Immutable domain entities (transactions, bank SMS, senders, budgets, Jalali filter, categories)
+│   ├── repositories/# Abstract repository contracts (SMS, Budget, Security, Theme)
+│   └── usecases/    # Base UseCase contracts (usecase.dart) + finance, budget, security & theme use cases
 ├── data/            # Data layer:
-│   ├── datasources/ # Local (Hive) & platform (Android SMS) datasource interfaces and implementations
+│   ├── datasources/ # Local (Hive), Android SMS inbox, and local biometric datasource interfaces & impls
 │   ├── dtos/        # Persistence & platform Data Transfer Objects
 │   ├── mappers/     # DTO <-> Entity mappers
 │   ├── parsers/     # SMS normalization, bank detection, generic/specific parsers, OTP correlation
 │   └── repositories/# Repository implementations
 └── presentation/    # Presentation layer:
-    ├── bloc/        # Standard BLoC state management (FinanceBloc & ThemeBloc), UI models & mappers
-    ├── screens/     # App screens & dashboard tabs
-    └── widgets/     # Reusable Liquid Glass widgets & bottom sheets
+    ├── bloc/        # Standard event-driven BLoCs (FinanceBloc, BudgetBloc, SecurityBloc, ThemeBloc) & UI mappers
+    ├── screens/     # Core 3-tab dashboard (Home, Transactions, Settings) + Senders & Bank Messages sub-pages
+    └── widgets/     # Reusable Liquid Glass widgets, charts & bounded bottom sheets
 ```
 
 - **Flutter & Dart** (`sdk: ^3.13.5`)
 - **State Management:** `flutter_bloc` (standard `Bloc<Event, State>`) + `equatable`
-- **Local Database:** `hive_ce` / `hive_ce_flutter`
+- **Local Storage:** `hive_ce` / `hive_ce_flutter` (`transactions`, `bank_messages`, `senders`, `custom_categories`, `category_rules`, `category_budgets`, `sync_meta`)
+- **Local Security:** `local_auth` (biometric & device credentials)
 - **UI & Charts:** `liquid_glass_widgets`, `fl_chart`, `lottie`
 - **Calendar, Routing & DI:** `shamsi_date`, `go_router`, `get_it`
 - **High-Performance Android SMS Sync:** Background-threaded Kotlin `MethodChannel` + batch parsing inside Dart `Isolate`s
@@ -100,8 +114,11 @@ lib/
 # Install dependencies
 flutter pub get
 
-# Run static analysis and tests
+# Run static analysis and full unit/widget test suite
 flutter analyze && flutter test
+
+# Regenerate README screenshots using golden_screenshot
+flutter test --update-goldens test/screenshots_test.dart
 
 # Build compact split-per-ABI release APKs
 flutter build apk --release --split-per-abi
@@ -114,7 +131,7 @@ flutter build apk --release --split-per-abi
 Contributions are welcome—especially new Iranian bank SMS patterns, merchant keywords, and UI improvements:
 
 1. **Fork** the repository and create a new branch (`git checkout -b feat/your-feature`).
-2. Add unit tests under `test/` whenever introducing or modifying a parser or bank pattern.
+2. Add unit/widget tests under `test/` whenever introducing or modifying a parser, budget rule, or bank pattern.
 3. Ensure `flutter analyze` and `flutter test` pass cleanly before opening a PR.
 4. Submit a **Pull Request** with a clear summary of your changes.
 
