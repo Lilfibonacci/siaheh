@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
@@ -95,7 +96,7 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
           GlassSegmentedControl(
             useOwnLayer: true,
             height: 44,
-            borderRadius: 22,
+            borderRadius: 16,
             selectedIndex: segmentIndex,
             onSegmentSelected: (idx) {
               if (idx == 0) {
@@ -107,21 +108,23 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
               }
             },
             backgroundColor: isDark
-                ? Colors.white.withValues(alpha: 0.07)
-                : Colors.black.withValues(alpha: 0.05),
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.black.withValues(alpha: 0.04),
             indicatorColor: isDark
-                ? scheme.primary.withValues(alpha: 0.26)
-                : Colors.white.withValues(alpha: 0.92),
+                ? scheme.primary.withValues(alpha: 0.24)
+                : Colors.white.withValues(alpha: 0.94),
             selectedTextStyle: TextStyle(
               fontFamily: AppFonts.family,
               fontSize: 13,
               fontWeight: FontWeight.w700,
+              letterSpacing: 0,
               color: isDark ? scheme.primary : scheme.onSurface,
             ),
             unselectedTextStyle: TextStyle(
               fontFamily: AppFonts.family,
               fontSize: 13,
               fontWeight: FontWeight.w500,
+              letterSpacing: 0,
               color: scheme.onSurface.withValues(alpha: 0.68),
             ),
             segments: [
@@ -132,7 +135,7 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
           ),
           const SizedBox(height: 12),
           SiahehGlassCard(
-            radius: 26,
+            radius: 20,
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,40 +157,41 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                       Expanded(
                         child: Center(
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(12),
                             onTap: widget.onPickCustomMonth,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.06)
                                     : Colors.black.withValues(alpha: 0.04),
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     Icons.calendar_month_rounded,
-                                    size: 15,
+                                    size: 16,
                                     color: scheme.primary,
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
                                       widget.selectedMonth.label,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.labelLarge
+                                      style: theme.textTheme.labelMedium
                                           ?.copyWith(
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w500,
+                                            fontFeatures: AppFonts.tabularNumbers,
                                           ),
                                     ),
                                   ),
-                                  const SizedBox(width: 2),
+                                  const SizedBox(width: 4),
                                   Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     size: 16,
@@ -218,7 +222,7 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   if (slices.isEmpty || totalRial <= 0)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 28),
@@ -321,7 +325,7 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                                   .textTheme
                                                   .labelMedium
                                                   ?.copyWith(
-                                                    fontWeight: FontWeight.w700,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
                                             ),
                                             FittedBox(
@@ -339,6 +343,8 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                                           .color,
                                                       fontWeight:
                                                           FontWeight.w700,
+                                                      fontFeatures:
+                                                          AppFonts.tabularNumbers,
                                                     ),
                                               ),
                                             ),
@@ -346,13 +352,13 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                               PersianFormat.digits(
                                                 '${selected.percentage.round()}%',
                                               ),
-                                              style: theme.textTheme.bodySmall
+                                              style: theme.textTheme.labelSmall
                                                   ?.copyWith(
-                                                    fontSize: 11,
-                                                    color: scheme.onSurface
-                                                        .withValues(
-                                                          alpha: 0.6,
-                                                        ),
+                                                    color: AppColors.textMuted(
+                                                      theme.brightness,
+                                                    ),
+                                                    fontFeatures:
+                                                        AppFonts.tabularNumbers,
                                                   ),
                                             ),
                                           ],
@@ -363,16 +369,14 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                           children: [
                                             Text(
                                               'مجموع هزینه',
-                                              style: theme.textTheme.bodySmall
+                                              style: theme.textTheme.labelSmall
                                                   ?.copyWith(
-                                                    fontSize: 11,
-                                                    color: scheme.onSurface
-                                                        .withValues(
-                                                          alpha: 0.6,
-                                                        ),
+                                                    color: AppColors.textMuted(
+                                                      theme.brightness,
+                                                    ),
                                                   ),
                                             ),
-                                            const SizedBox(height: 2),
+                                            const SizedBox(height: 4),
                                             FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
@@ -387,6 +391,8 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                                     ?.copyWith(
                                                       fontWeight:
                                                           FontWeight.w700,
+                                                      fontFeatures:
+                                                          AppFonts.tabularNumbers,
                                                     ),
                                               ),
                                             ),
@@ -394,13 +400,13 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                                               PersianFormat.digits(
                                                 '$totalCount تراکنش',
                                               ),
-                                              style: theme.textTheme.bodySmall
+                                              style: theme.textTheme.labelSmall
                                                   ?.copyWith(
-                                                    fontSize: 11,
-                                                    color: scheme.onSurface
-                                                        .withValues(
-                                                          alpha: 0.55,
-                                                        ),
+                                                    color: AppColors.textMuted(
+                                                      theme.brightness,
+                                                    ),
+                                                    fontFeatures:
+                                                        AppFonts.tabularNumbers,
                                                   ),
                                             ),
                                           ],
@@ -415,12 +421,10 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                     ),
                     const SizedBox(height: 16),
                     Divider(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.10)
-                          : scheme.outline.withValues(alpha: 0.6),
+                      color: AppColors.hairline(theme.brightness),
                       height: 1,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     // Breakdown rows sorted largest -> smallest
                     for (var i = 0; i < slices.length; i++)
                       _CategoryBreakdownRow(
@@ -472,25 +476,25 @@ class _CategoryBreakdownRow extends StatelessWidget {
       color: highlighted
           ? cat.color.withValues(alpha: 0.1)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             children: [
               Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: cat.color.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(11),
+                  color: cat.color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(cat.icon, size: 19, color: cat.color),
+                child: Icon(cat.icon, size: 18, color: cat.color),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,7 +507,7 @@ class _CategoryBreakdownRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -513,19 +517,21 @@ class _CategoryBreakdownRow extends StatelessWidget {
                               ? '•••• تومان'
                               : '${PersianFormat.toman(slice.amountRial)} تومان',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w500,
+                            fontFeatures: AppFonts.tabularNumbers,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(4),
                             child: SizedBox(
-                              height: 5,
+                              height: 4,
                               child: Stack(
                                 children: [
                                   Container(
@@ -547,14 +553,14 @@ class _CategoryBreakdownRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Text(
                           PersianFormat.digits(
                             '${slice.transactionCount} مورد • $pctLabel',
                           ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 11,
-                            color: scheme.onSurface.withValues(alpha: 0.55),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.textMuted(theme.brightness),
+                            fontFeatures: AppFonts.tabularNumbers,
                           ),
                         ),
                       ],

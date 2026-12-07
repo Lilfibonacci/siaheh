@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 
@@ -33,27 +34,27 @@ class AppLockOverlay extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 380),
                     child: SiahehGlassCard(
-                      radius: 28,
-                      padding: const EdgeInsets.all(28),
-                      borderColor: scheme.primary.withValues(alpha: 0.35),
+                      radius: 24,
+                      padding: const EdgeInsets.all(24),
+                      borderColor: AppColors.hairline(theme.brightness),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 76,
-                            height: 76,
+                            width: 64,
+                            height: 64,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: scheme.primary.withValues(alpha: 0.16),
+                              color: scheme.primary.withValues(alpha: 0.14),
                               border: Border.all(
-                                color: scheme.primary.withValues(alpha: 0.45),
-                                width: 1.5,
+                                color: AppColors.hairline(theme.brightness),
+                                width: 1,
                               ),
                             ),
                             alignment: Alignment.center,
                             child: Icon(
                               Icons.fingerprint_rounded,
-                              size: 40,
+                              size: 32,
                               color: scheme.primary,
                             ),
                           ),
@@ -67,29 +68,29 @@ class AppLockOverlay extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'برای مشاهده اطلاعات مالی، هویت خود را با اثرانگشت یا رمز گوشی تأیید کنید.',
+                            'برای مشاهده اطلاعات مالی، هویت خود را با اثرانگشت یا رمز گوشی تأیید کنید',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               height: 1.6,
-                              color: scheme.onSurface.withValues(alpha: 0.72),
+                              color: AppColors.textSecondary(theme.brightness),
                             ),
                           ),
                           if (state.feedbackIsError &&
                               state.feedbackMessage != null) ...[
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
                             Text(
                               state.feedbackMessage!,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: scheme.error,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
                           const SizedBox(height: 24),
                           SiahehPrimaryGlassButton(
                             label: state.isAuthenticating
-                                ? 'در حال بررسی...'
+                                ? 'در حال بررسی'
                                 : 'باز کردن قفل',
                             icon: Icons.fingerprint_rounded,
                             enabled: !state.isAuthenticating,

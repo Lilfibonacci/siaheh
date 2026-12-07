@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
@@ -88,21 +89,19 @@ class _HomeTabState extends State<HomeTab> {
           ),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
               child: Row(
                 children: [
                   SiahehGlassCard(
-                    width: 46,
-                    height: 46,
+                    width: 40,
+                    height: 40,
                     shape: const LiquidOval(),
-                    borderColor: theme.colorScheme.primary.withValues(
-                      alpha: 0.35,
-                    ),
+                    borderColor: AppColors.hairline(theme.brightness),
                     child: Center(
                       child: Icon(
                         Icons.account_balance_wallet_rounded,
                         color: theme.colorScheme.primary,
-                        size: 22,
+                        size: 20,
                       ),
                     ),
                   ),
@@ -120,9 +119,7 @@ class _HomeTabState extends State<HomeTab> {
                         Text(
                           m.currentJalaliMonthLabel,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.62,
-                            ),
+                            color: AppColors.textSecondary(theme.brightness),
                           ),
                         ),
                       ],
@@ -177,7 +174,7 @@ class _HomeTabState extends State<HomeTab> {
                         220.0,
                       );
                   return SizedBox(
-                    height: 138,
+                    height: 136,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),

@@ -35,7 +35,8 @@ class SettingsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
+    final Brightness brightness = theme.brightness;
+    final bool isDark = brightness == Brightness.dark;
 
     final ThemeState themeState = context.watch<ThemeBloc>().state;
     final SecurityState securityState = context.watch<SecurityBloc>().state;
@@ -50,15 +51,9 @@ class SettingsTab extends StatelessWidget {
       ThemeMode.light => 1,
       ThemeMode.dark => 2,
     };
-    final String themeModeLabel = switch (themeState.mode) {
-      ThemeMode.system => 'پیروی از سیستم',
-      ThemeMode.light => 'روشن',
-      ThemeMode.dark => 'تیره',
-    };
 
-    final Color dividerColor = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : scheme.outline.withValues(alpha: 0.50);
+    final Color dividerColor = AppColors.hairline(brightness);
+    final Color mutedColor = AppColors.textSecondary(brightness);
     final Color emerald = isDark
         ? AppColors.emeraldDark
         : AppColors.emeraldLight;
@@ -71,19 +66,19 @@ class SettingsTab extends StatelessWidget {
         ),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Row(
               children: [
                 SiahehGlassCard(
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   shape: const LiquidOval(),
-                  borderColor: scheme.primary.withValues(alpha: 0.35),
+                  borderColor: dividerColor,
                   child: Center(
                     child: Icon(
                       Icons.settings_rounded,
-                      color: scheme.primary,
-                      size: 22,
+                      color: mutedColor,
+                      size: 20,
                     ),
                   ),
                 ),
@@ -101,7 +96,7 @@ class SettingsTab extends StatelessWidget {
                       Text(
                         'شخصی‌سازی، امنیت و اطلاعات سیاهه',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurface.withValues(alpha: 0.62),
+                          color: mutedColor,
                         ),
                       ),
                     ],
@@ -113,103 +108,63 @@ class SettingsTab extends StatelessWidget {
           const SectionHeader(title: 'ظاهر و نمایش'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SiahehGlassCard(
-                  radius: 22,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      _IconBadge(
-                        icon: Icons.palette_outlined,
-                        color: scheme.primary,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'تم برنامه',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              themeModeLabel,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurface.withValues(alpha: 0.62),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+            child: RepaintBoundary(
+              child: GlassSegmentedControl(
+                useOwnLayer: true,
+                quality: GlassQuality.standard,
+                maskingQuality: MaskingQuality.off,
+                interactionBehavior: GlassInteractionBehavior.scaleOnly,
+                height: 44,
+                borderRadius: 16,
+                selectedIndex: themeSegmentIndex,
+                onSegmentSelected: (idx) {
+                  final mode = switch (idx) {
+                    0 => ThemeMode.system,
+                    1 => ThemeMode.light,
+                    _ => ThemeMode.dark,
+                  };
+                  context.read<ThemeBloc>().add(ThemeSelected(mode));
+                },
+                backgroundColor: isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.black.withValues(alpha: 0.04),
+                indicatorColor: isDark
+                    ? scheme.primary.withValues(alpha: 0.24)
+                    : Colors.white.withValues(alpha: 0.94),
+                selectedTextStyle: TextStyle(
+                  fontFamily: AppFonts.family,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  color: isDark ? scheme.primary : scheme.onSurface,
                 ),
-                const SizedBox(height: 10),
-                RepaintBoundary(
-                  child: GlassSegmentedControl(
-                    useOwnLayer: true,
-                    quality: GlassQuality.standard,
-                    maskingQuality: MaskingQuality.off,
-                    interactionBehavior: GlassInteractionBehavior.scaleOnly,
-                    height: 44,
-                    borderRadius: 22,
-                    selectedIndex: themeSegmentIndex,
-                    onSegmentSelected: (idx) {
-                      final mode = switch (idx) {
-                        0 => ThemeMode.system,
-                        1 => ThemeMode.light,
-                        _ => ThemeMode.dark,
-                      };
-                      context.read<ThemeBloc>().add(ThemeSelected(mode));
-                    },
-                    backgroundColor: isDark
-                        ? Colors.white.withValues(alpha: 0.07)
-                        : Colors.black.withValues(alpha: 0.05),
-                    indicatorColor: isDark
-                        ? scheme.primary.withValues(alpha: 0.28)
-                        : Colors.white.withValues(alpha: 0.94),
-                    selectedTextStyle: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? scheme.primary : scheme.onSurface,
-                    ),
-                    unselectedTextStyle: TextStyle(
-                      fontFamily: AppFonts.family,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: scheme.onSurface.withValues(alpha: 0.68),
-                    ),
-                    segments: const [
-                      GlassSegment(label: 'سیستم'),
-                      GlassSegment(label: 'روشن'),
-                      GlassSegment(label: 'تیره'),
-                    ],
-                  ),
+                unselectedTextStyle: TextStyle(
+                  fontFamily: AppFonts.family,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
+                  color: mutedColor,
                 ),
-              ],
+                segments: const [
+                  GlassSegment(label: 'سیستم'),
+                  GlassSegment(label: 'روشن'),
+                  GlassSegment(label: 'تیره'),
+                ],
+              ),
             ),
           ),
           const SectionHeader(title: 'امنیت و حریم خصوصی'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SiahehGlassCard(
-              radius: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: [
                   _SettingsRow(
                     icon: securityState.isEnabled
                         ? Icons.lock_rounded
                         : Icons.fingerprint_rounded,
-                    iconColor: scheme.primary,
                     title: 'قفل امنیتی برنامه',
                     subtitle: securityState.isEnabled
                         ? 'فعال • قفل هنگام بازگشت به برنامه'
@@ -231,7 +186,6 @@ class SettingsTab extends StatelessWidget {
                     icon: securityState.privacyModeEnabled
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
-                    iconColor: scheme.secondary,
                     title: 'حالت حریم خصوصی',
                     subtitle: 'مخفی کردن موجودی‌ها و مبالغ در تمام صفحات',
                     trailing: _CompactGlassSwitch(
@@ -249,24 +203,23 @@ class SettingsTab extends StatelessWidget {
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(
                     icon: Icons.shield_outlined,
-                    iconColor: emerald,
                     title: 'ضمانت ۱۰۰٪ آفلاین',
                     subtitle:
-                        'بدون مجوز اینترنت • تمام داده‌ها فقط روی دستگاه شما ذخیره می‌شوند',
+                        'بدون مجوز اینترنت • ذخیره فقط روی حافظه دستگاه',
                     trailing: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: emerald.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(10),
+                        color: emerald.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         'آفلاین',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: emerald,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -279,48 +232,48 @@ class SettingsTab extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SiahehGlassCard(
-              radius: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: [
                   _SettingsRow(
                     icon: Icons.bar_chart_rounded,
-                    iconColor: scheme.primary,
                     title: 'بودجه ماهانه',
                     subtitle: budgetCount == 0
                         ? 'تنظیم سقف خرج دسته‌ها و هشدار ۸۰٪'
                         : PersianFormat.digits('$budgetCount سقف فعال'),
                     trailing: Icon(
                       Icons.chevron_left_rounded,
-                      color: scheme.onSurface.withValues(alpha: 0.48),
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
                     ),
                     onTap: () => showBudgetManageSheet(context),
                   ),
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(
                     icon: Icons.tune_rounded,
-                    iconColor: AppColors.transfer(theme.brightness),
                     title: 'منابع پیامک بانکی',
                     subtitle: PersianFormat.digits(
                       '$enabledSenders از ${senders.length} سرشماره فعال',
                     ),
                     trailing: Icon(
                       Icons.chevron_left_rounded,
-                      color: scheme.onSurface.withValues(alpha: 0.48),
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
                     ),
                     onTap: onOpenSenders,
                   ),
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(
                     icon: Icons.mark_email_unread_outlined,
-                    iconColor: scheme.primary,
                     title: 'پیامک‌های بانکی',
                     subtitle: PersianFormat.digits(
                       '${mapper.activeBankMessages.length} پیامک شناسایی‌شده از بانک‌ها',
                     ),
                     trailing: Icon(
                       Icons.chevron_left_rounded,
-                      color: scheme.onSurface.withValues(alpha: 0.48),
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
                     ),
                     onTap: onOpenMessages,
                   ),
@@ -329,7 +282,6 @@ class SettingsTab extends StatelessWidget {
                     icon: financeState.hasPermission
                         ? Icons.radar_rounded
                         : Icons.lock_open_rounded,
-                    iconColor: scheme.secondary,
                     title: financeState.hasPermission
                         ? 'بازاسکن کامل پیامک‌ها'
                         : 'دادن دسترسی پیامک',
@@ -340,13 +292,14 @@ class SettingsTab extends StatelessWidget {
                         : 'برای شناسایی خودکار تراکنش‌ها دسترسی پیامک را فعال کنید',
                     trailing: financeState.syncing
                         ? const SizedBox(
-                            width: 18,
-                            height: 18,
+                            width: 16,
+                            height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Icon(
                             Icons.chevron_left_rounded,
-                            color: scheme.onSurface.withValues(alpha: 0.48),
+                            size: 18,
+                            color: AppColors.textMuted(brightness),
                           ),
                     onTap: financeState.syncing
                         ? null
@@ -370,16 +323,16 @@ class SettingsTab extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SiahehGlassCard(
-              radius: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: _SettingsRow(
                 icon: Icons.info_outline_rounded,
-                iconColor: scheme.primary,
                 title: 'درباره ما و مجوز منبع‌باز',
                 subtitle: 'نسخه ۱.۰.۰ • متن‌باز (MIT) • کاملاً آفلاین',
                 trailing: Icon(
                   Icons.chevron_left_rounded,
-                  color: scheme.onSurface.withValues(alpha: 0.48),
+                  size: 18,
+                  color: AppColors.textMuted(brightness),
                 ),
                 onTap: () => _showAboutSheet(context),
               ),
@@ -399,11 +352,11 @@ class SettingsTab extends StatelessWidget {
     return GlassSheet.show<void>(
       context: context,
       settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
-      topBorderRadius: 34,
-      margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      topBorderRadius: 24,
+      margin: const EdgeInsets.all(8),
       isScrollable: false,
       interactionScale: 1.0,
-      stretch: 0.12,
+      stretch: 0.10,
       enableInteractionGlow: false,
       enableSaturationGlow: false,
       suppressInteractionOnChildren: true,
@@ -420,7 +373,7 @@ class SettingsTab extends StatelessWidget {
               ),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -428,15 +381,17 @@ class SettingsTab extends StatelessWidget {
                     Row(
                       children: [
                         SiahehGlassCard(
-                          width: 48,
-                          height: 48,
+                          width: 44,
+                          height: 44,
                           shape: const LiquidOval(),
-                          borderColor: scheme.primary.withValues(alpha: 0.35),
+                          borderColor: AppColors.hairline(
+                            capturedTheme.brightness,
+                          ),
                           child: Center(
                             child: Icon(
                               Icons.account_balance_wallet_rounded,
                               color: scheme.primary,
-                              size: 24,
+                              size: 20,
                             ),
                           ),
                         ),
@@ -454,8 +409,8 @@ class SettingsTab extends StatelessWidget {
                                 'نسخه ۱.۰.۰ • متن‌باز تحت مجوز MIT',
                                 style: capturedTheme.textTheme.bodySmall
                                     ?.copyWith(
-                                      color: scheme.onSurface.withValues(
-                                        alpha: 0.65,
+                                      color: AppColors.textSecondary(
+                                        capturedTheme.brightness,
                                       ),
                                     ),
                               ),
@@ -464,14 +419,14 @@ class SettingsTab extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     SiahehGlassCard(
-                      radius: 18,
-                      padding: const EdgeInsets.all(14),
+                      radius: 16,
+                      padding: const EdgeInsets.all(16),
                       child: Text(
                         'سیاهه یک دستیار مدیریت مخارج روزانه با تقویم شمسی است که پیامک‌های بانکی شما را با دسته‌بندی هوشمند و نمودارهای شفاف روی گوشی خودتان تحلیل می‌کند.\n\nاین برنامه هیچ دسترسی اینترنتی ندارد و تمام اطلاعات مالی شما منحصراً در حافظه محلی دستگاه ذخیره می‌شوند.',
                         style: capturedTheme.textTheme.bodySmall?.copyWith(
-                          height: 1.7,
+                          height: 1.65,
                           color: scheme.onSurface.withValues(alpha: 0.85),
                         ),
                       ),
@@ -480,7 +435,7 @@ class SettingsTab extends StatelessWidget {
                     SiahehGlassCard(
                       radius: 16,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+                        horizontal: 16,
                         vertical: 12,
                       ),
                       child: Row(
@@ -491,16 +446,17 @@ class SettingsTab extends StatelessWidget {
                             color: isDark ? scheme.primary : scheme.onSurface,
                           ),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               _repoUrl,
                               textDirection: TextDirection.ltr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: capturedTheme.textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: scheme.onSurface,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                             ),
                           ),
                         ],
@@ -535,22 +491,25 @@ class SettingsTab extends StatelessWidget {
 }
 
 class _IconBadge extends StatelessWidget {
-  const _IconBadge({required this.icon, required this.color});
+  const _IconBadge({required this.icon});
 
   final IconData icon;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final Brightness brightness = Theme.of(context).brightness;
+    final bool isDark = brightness == Brightness.dark;
     return Container(
-      width: 38,
-      height: 38,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(12),
+        color: (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary)
+            .withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.hairline(brightness)),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 20, color: color),
+      child: Icon(icon, size: 18, color: AppColors.textSecondary(brightness)),
     );
   }
 }
@@ -581,7 +540,7 @@ class _CompactGlassSwitch extends StatelessWidget {
         height: 21,
         activeColor: activeColor,
         inactiveColor: isDark
-            ? Colors.white.withValues(alpha: 0.18)
+            ? Colors.white.withValues(alpha: 0.16)
             : Colors.black.withValues(alpha: 0.14),
         semanticLabel: semanticLabel,
       ),
@@ -592,7 +551,6 @@ class _CompactGlassSwitch extends StatelessWidget {
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
     required this.icon,
-    required this.iconColor,
     required this.title,
     required this.subtitle,
     this.trailing,
@@ -600,7 +558,6 @@ class _SettingsRow extends StatelessWidget {
   });
 
   final IconData icon;
-  final Color iconColor;
   final String title;
   final String subtitle;
   final Widget? trailing;
@@ -609,16 +566,16 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final Color secondary = AppColors.textSecondary(theme.brightness);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            _IconBadge(icon: icon, color: iconColor),
+            _IconBadge(icon: icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -627,21 +584,22 @@ class _SettingsRow extends StatelessWidget {
                   Text(
                     title,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      height: 1.45,
-                      color: scheme.onSurface.withValues(alpha: 0.62),
+                      height: 1.5,
+                      color: secondary,
+                      fontFeatures: AppFonts.tabularNumbers,
                     ),
                   ),
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
           ],
         ),
       ),

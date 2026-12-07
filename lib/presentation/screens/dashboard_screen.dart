@@ -174,7 +174,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           child: GlassTabBar.bottom(
           selectedIndex: _index,
           onTabSelected: _selectTab,
-          barHeight: 66,
+          barHeight: 64,
           horizontalPadding: 16,
           verticalPadding: 12,
           settings: SiahehGlass.tabBarSettings(theme.brightness),
@@ -185,16 +185,18 @@ class _DashboardScreenState extends State<DashboardScreen>
           unselectedLabelColor: unselectedColor,
           selectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 11,
+            fontSize: 12,
+            letterSpacing: 0,
             fontWeight: FontWeight.w700,
           ),
           unselectedLabelStyle: const TextStyle(
             fontFamily: AppFonts.family,
-            fontSize: 11,
+            fontSize: 12,
+            letterSpacing: 0,
             fontWeight: FontWeight.w500,
           ),
           indicatorColor: isDark
-              ? activeAccent.withValues(alpha: 0.24)
+              ? activeAccent.withValues(alpha: 0.22)
               : Colors.white.withValues(alpha: 0.92),
           tabs: const [
             GlassTab(

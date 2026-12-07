@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
+import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/domain/entities/bank_transaction.dart';
@@ -217,30 +219,31 @@ class _TransactionsTabState extends State<TransactionsTab> {
                       GlassButton.custom(
                         useOwnLayer: true,
                         quality: GlassQuality.standard,
-                        width: 44,
-                        height: 44,
-                        stretch: 0.15,
+                        width: 40,
+                        height: 40,
+                        stretch: 0.12,
                         tintColor: scheme.primary.withValues(alpha: 0.20),
                         label: 'افزودن تراکنش دستی',
                         onTap: () => showAddTransactionSheet(context),
                         child: Icon(
                           Icons.add_rounded,
-                          size: 22,
+                          size: 20,
                           color: scheme.primary,
                         ),
                       ),
                       const SizedBox(width: 8),
                       FilterActionButton(
                         activeCount: activeFilterCount,
+                        size: 40,
                         onTap: () => _openFilterSheet(mapper),
                       ),
                       const SizedBox(width: 8),
                       GlassButton.custom(
                         useOwnLayer: true,
                         quality: GlassQuality.standard,
-                        width: 44,
-                        height: 44,
-                        stretch: 0.15,
+                        width: 40,
+                        height: 40,
+                        stretch: 0.12,
                         label: _searching ? 'بستن جستجو' : 'جستجو',
                         onTap: () {
                           setState(() {
@@ -252,7 +255,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
                           _searching
                               ? Icons.close_rounded
                               : Icons.search_rounded,
-                          size: 21,
+                          size: 20,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -271,14 +274,14 @@ class _TransactionsTabState extends State<TransactionsTab> {
                 useOwnLayer: true,
                 quality: GlassQuality.standard,
                 settings: SiahehGlass.inputSettings(theme.brightness),
-                placeholder: 'جستجو در عنوان، پذیرنده، بانک یا متن پیامک...',
-                searchIconColor: scheme.onSurface.withValues(alpha: 0.65),
-                clearIconColor: scheme.onSurface.withValues(alpha: 0.65),
+                placeholder: 'جستجو',
+                searchIconColor: AppColors.textSecondary(theme.brightness),
+                clearIconColor: AppColors.textSecondary(theme.brightness),
                 textStyle: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
                 placeholderStyle: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurface.withValues(alpha: 0.52),
+                  color: AppColors.textMuted(theme.brightness),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -385,19 +388,20 @@ class _TransactionsTabState extends State<TransactionsTab> {
               child: SiahehGlassCard(
                 radius: 16,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: 16,
+                  vertical: 12,
                 ),
                 child: Row(
                   children: [
                     Text(
                       PersianFormat.digits('${items.length} تراکنش'),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: AppFonts.tabularNumbers,
                         color: scheme.primary,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -412,20 +416,21 @@ class _TransactionsTabState extends State<TransactionsTab> {
                                     : 'برداشت: ${PersianFormat.toman(filteredExpenseRial)} ت',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.error,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: AppFonts.tabularNumbers,
                                 ),
                               ),
                             if (filteredExpenseRial > 0 &&
                                 filteredIncomeRial > 0)
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
+                                  horizontal: 8,
                                 ),
                                 child: Text(
                                   '•',
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurface.withValues(
-                                      alpha: 0.4,
+                                    color: AppColors.textMuted(
+                                      theme.brightness,
                                     ),
                                   ),
                                 ),
@@ -437,7 +442,8 @@ class _TransactionsTabState extends State<TransactionsTab> {
                                     : 'واریز: ${PersianFormat.toman(filteredIncomeRial)} ت',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.secondary,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: AppFonts.tabularNumbers,
                                 ),
                               ),
                           ],
@@ -489,13 +495,16 @@ class _TransactionsTabState extends State<TransactionsTab> {
                                 padding: const EdgeInsets.only(top: 12, bottom: 8),
                                 child: Text(
                                   tx.dateLabel,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: theme.colorScheme.primary,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: AppColors.textSecondary(
+                                      theme.brightness,
+                                    ),
+                                    fontFeatures: AppFonts.tabularNumbers,
                                   ),
                                 ),
                               ),
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.only(bottom: 8),
                               child: TransactionTile(
                                 transaction: tx,
                                 hideAmounts: hideAmounts,

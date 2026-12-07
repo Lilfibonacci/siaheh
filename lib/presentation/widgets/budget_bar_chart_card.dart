@@ -65,7 +65,7 @@ class BudgetBarChartCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SiahehGlassCard(
-        radius: 26,
+        radius: 20,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,9 +75,9 @@ class BudgetBarChartCard extends StatelessWidget {
                 Icon(
                   Icons.pie_chart_outline_rounded,
                   size: 16,
-                  color: scheme.primary,
+                  color: AppColors.textSecondary(brightness),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     items.isEmpty
@@ -88,8 +88,9 @@ class BudgetBarChartCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurface.withValues(alpha: 0.72),
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary(brightness),
+                      fontWeight: FontWeight.w500,
+                      fontFeatures: AppFonts.tabularNumbers,
                     ),
                   ),
                 ),
@@ -99,7 +100,7 @@ class BudgetBarChartCard extends StatelessWidget {
                     accentColor: scheme.primary,
                     icon: Icon(
                       items.isEmpty ? Icons.add_rounded : Icons.tune_rounded,
-                      size: 15,
+                      size: 16,
                       color: scheme.primary,
                     ),
                     label: items.isEmpty ? 'افزودن سقف' : 'ویرایش',
@@ -109,10 +110,10 @@ class BudgetBarChartCard extends StatelessWidget {
               ],
             ),
             if (items.isEmpty) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Icon(
                 Icons.bar_chart_rounded,
-                size: 42,
+                size: 40,
                 color: scheme.onSurface.withValues(alpha: 0.34),
               ),
               const SizedBox(height: 8),
@@ -120,16 +121,16 @@ class BudgetBarChartCard extends StatelessWidget {
                 'هنوز بودجه ماهانه‌ای تعریف نشده است',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'برای دسته‌بندی‌ها (مثل حمل‌ونقل یا خوراک) و کل مخارج ماه سقف بگذارید تا با رسیدن به ۸۰٪ هشدار بگیرید.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   height: 1.6,
-                  color: scheme.onSurface.withValues(alpha: 0.62),
+                  color: AppColors.textSecondary(brightness),
                 ),
               ),
               const SizedBox(height: 16),
@@ -146,9 +147,9 @@ class BudgetBarChartCard extends StatelessWidget {
                   brightness: brightness,
                 ),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               _BudgetChartLegend(brightness: brightness),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final double minChartWidth = items.length * 68.0;
@@ -174,9 +175,7 @@ class BudgetBarChartCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Divider(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.10)
-                    : scheme.outline.withValues(alpha: 0.6),
+                color: AppColors.hairline(brightness),
                 height: 1,
               ),
               const SizedBox(height: 8),
@@ -270,7 +269,9 @@ class BudgetBarChartCard extends StatelessWidget {
                     PersianFormat.digits('$v%'),
                     style: TextStyle(
                       fontFamily: AppFonts.family,
-                      fontSize: 10,
+                      fontSize: 12,
+                      letterSpacing: 0,
+                      fontFeatures: AppFonts.tabularNumbers,
                       fontWeight: (v == 80 || v == 100)
                           ? FontWeight.w700
                           : FontWeight.w500,
@@ -300,7 +301,8 @@ class BudgetBarChartCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: AppFonts.family,
-                      fontSize: 11,
+                      fontSize: 12,
+                      letterSpacing: 0,
                       fontWeight: item.needsAlert
                           ? FontWeight.w700
                           : FontWeight.w500,
@@ -402,14 +404,14 @@ class _BudgetAlertBanner extends StatelessWidget {
         .join(' • ');
 
     return SiahehGlassCard(
-      radius: 18,
+      radius: 12,
       tintColor: accent,
-      borderColor: accent.withValues(alpha: 0.42),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      borderColor: accent.withValues(alpha: 0.36),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: accent, size: 20),
+          Icon(Icons.warning_amber_rounded, color: accent, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -424,11 +426,12 @@ class _BudgetAlertBanner extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   summary,
                   style: theme.textTheme.bodySmall?.copyWith(
                     height: 1.5,
+                    fontFeatures: AppFonts.tabularNumbers,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.84),
                   ),
                 ),
@@ -488,12 +491,12 @@ class _LegendDot extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: 8),
         Text(
           label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: AppColors.textSecondary(theme.brightness),
+            fontFeatures: AppFonts.tabularNumbers,
           ),
         ),
       ],
@@ -537,7 +540,7 @@ class _BudgetProgressRow extends StatelessWidget {
     };
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -547,12 +550,12 @@ class _BudgetProgressRow extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(11),
+                color: iconColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 19, color: iconColor),
+              child: Icon(icon, size: 18, color: iconColor),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -563,14 +566,14 @@ class _BudgetProgressRow extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: 8,
-                      runSpacing: 2,
+                      runSpacing: 4,
                       children: [
                         Text(
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         Text(
@@ -580,16 +583,17 @@ class _BudgetProgressRow extends StatelessWidget {
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: statusColor,
                             fontWeight: FontWeight.w700,
+                            fontFeatures: AppFonts.tabularNumbers,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: SizedBox(
-                      height: 5,
+                      height: 4,
                       child: Stack(
                         children: [
                           Container(
@@ -613,9 +617,9 @@ class _BudgetProgressRow extends StatelessWidget {
                     hideAmounts
                         ? '•••• از •••• تومان'
                         : '${PersianFormat.toman(item.spentRial)} از ${PersianFormat.toman(item.limitRial)} تومان',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
-                      color: scheme.onSurface.withValues(alpha: 0.62),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: AppColors.textSecondary(theme.brightness),
+                      fontFeatures: AppFonts.tabularNumbers,
                     ),
                   ),
                 ],
@@ -623,14 +627,14 @@ class _BudgetProgressRow extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'ویرایش سقف',
-              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
               onPressed: onEditTap,
               icon: Icon(
                 Icons.edit_outlined,
                 size: 18,
-                color: scheme.onSurface.withValues(alpha: 0.56),
+                color: AppColors.textMuted(theme.brightness),
               ),
             ),
           ],

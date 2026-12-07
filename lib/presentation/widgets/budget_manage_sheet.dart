@@ -27,7 +27,7 @@ Future<void> showBudgetManageSheet(
   return GlassSheet.show<void>(
     context: context,
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
-    topBorderRadius: 34,
+    topBorderRadius: 24,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
     isScrollable: false,
     interactionScale: 1.0,

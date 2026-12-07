@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
+import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
@@ -21,22 +23,24 @@ class AccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final Color mutedColor = AppColors.textSecondary(theme.brightness);
     final bool isDigits = _fourDigits.hasMatch(account.last4);
-    final String subtitle = isDigits
-        ? 'حساب •••• ${PersianFormat.digits(account.last4)}'
-        : 'حساب ${PersianFormat.digits(account.last4)}';
+    final String formattedLast4 = PersianFormat.digits(account.last4);
+    final TextStyle? subtitleStyle = theme.textTheme.labelSmall?.copyWith(
+      color: mutedColor,
+      fontFeatures: AppFonts.tabularNumbers,
+    );
 
     return SiahehGlassCard(
       width: width,
-      radius: 22,
-      padding: const EdgeInsets.all(14),
+      radius: 16,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              BankLogo(bankKey: account.bank.key, size: 34),
+              BankLogo(bankKey: account.bank.key, size: 32),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -44,20 +48,30 @@ class AccountCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ],
           ),
           const Spacer(),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurface.withValues(alpha: 0.62),
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                isDigits ? 'حساب •••• ' : 'حساب ',
+                style: subtitleStyle,
+              ),
+              Flexible(
+                child: Text(
+                  formattedLast4,
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: subtitleStyle,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           Row(
@@ -73,6 +87,7 @@ class AccountCard extends StatelessWidget {
                         : PersianFormat.toman(account.balanceRial),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
+                      fontFeatures: AppFonts.tabularNumbers,
                     ),
                   ),
                 ),
@@ -80,9 +95,7 @@ class AccountCard extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 'تومان',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurface.withValues(alpha: 0.62),
-                ),
+                style: theme.textTheme.labelSmall?.copyWith(color: mutedColor),
               ),
             ],
           ),

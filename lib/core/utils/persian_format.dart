@@ -22,4 +22,8 @@ class PersianFormat {
     final String text = _grouped.format(rial.abs() ~/ 10).replaceAll(',', '٬');
     return digits(text);
   }
+
+  /// Isolates an LTR token (phone number, signed code, card mask) inside RTL prose
+  /// using Unicode LRI..PDI so surrounding punctuation never jumps.
+  static String ltrIsolate(String input) => '\u2066$input\u2069';
 }

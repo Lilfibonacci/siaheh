@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
@@ -23,7 +24,7 @@ Future<JalaliDateFilter?> showJalaliPeriodPickerSheet({
   return GlassSheet.show<JalaliDateFilter>(
     context: context,
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
-    topBorderRadius: 34,
+    topBorderRadius: 24,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
     isScrollable: true,
     interactionScale: 1.0,
@@ -411,7 +412,8 @@ class _JalaliPeriodPickerContentState extends State<JalaliPeriodPickerContent> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 10,
+                                fontSize: 11,
+                                fontFeatures: AppFonts.tabularNumbers,
                                 color: isSelected
                                     ? scheme.primary.withValues(alpha: 0.9)
                                     : scheme.onSurface.withValues(alpha: 0.52),

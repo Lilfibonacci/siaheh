@@ -143,8 +143,9 @@ class FilterActionButton extends StatelessWidget {
                   PersianFormat.digits('$activeCount'),
                   style: TextStyle(
                     fontFamily: AppFonts.family,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppFonts.tabularNumbers,
                     color: scheme.onPrimary,
                     height: 1.1,
                   ),
@@ -171,7 +172,7 @@ Future<TransactionFilterSelection?> showTransactionFilterSheet({
   return GlassSheet.show<TransactionFilterSelection>(
     context: context,
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
-    topBorderRadius: 34,
+    topBorderRadius: 24,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
     isScrollable: false,
     interactionScale: 1.0,
@@ -214,7 +215,7 @@ Future<MessageFilterSelection?> showMessageFilterSheet({
   return GlassSheet.show<MessageFilterSelection>(
     context: context,
     settings: SiahehGlass.sheetSettings(capturedTheme.brightness),
-    topBorderRadius: 34,
+    topBorderRadius: 24,
     margin: const EdgeInsets.fromLTRB(8, 8, 8, 8),
     isScrollable: false,
     interactionScale: 1.0,

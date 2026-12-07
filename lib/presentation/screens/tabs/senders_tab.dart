@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
+import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
@@ -69,15 +71,15 @@ class SendersTab extends StatelessWidget {
                     GlassButton.custom(
                       useOwnLayer: true,
                       height: 40,
-                      stretch: 0.15,
+                      stretch: 0.12,
                       enabled: !state.syncing,
-                      shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
                       label: 'اسکن کامل',
                       onTap: () => context.read<FinanceBloc>().add(
                         const FinanceSyncRequested(fullRescan: true),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -86,11 +88,11 @@ class SendersTab extends StatelessWidget {
                               size: 18,
                               color: scheme.primary,
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                             Text(
                               'اسکن کامل',
                               style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 color: scheme.onSurface,
                               ),
                             ),
@@ -102,19 +104,22 @@ class SendersTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               SiahehGlassCard(
-                radius: 18,
-                padding: const EdgeInsets.all(14),
-                tintColor: scheme.primary,
-                borderColor: scheme.primary.withValues(alpha: 0.35),
+                radius: 16,
+                padding: const EdgeInsets.all(16),
+                borderColor: AppColors.hairline(theme.brightness),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.shield_outlined, color: scheme.primary),
-                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 18,
+                      color: AppColors.textSecondary(theme.brightness),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'بانک‌های شما به صورت خودکار شناسایی می‌شوند و همه‌ی پردازش‌ها کاملاً آفلاین روی گوشی خودتان انجام می‌شود.',
-                        style: theme.textTheme.bodySmall?.copyWith(height: 1.7),
+                        style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
                       ),
                     ),
                   ],
@@ -170,23 +175,23 @@ class SendersTab extends StatelessWidget {
             bottom: showBackButton ? 20 + bottomInset : 102,
             child: GlassButton.custom(
               useOwnLayer: true,
-              height: 52,
-              shape: const LiquidRoundedSuperellipse(borderRadius: 26),
-              tintColor: scheme.primary.withValues(alpha: 0.24),
-              glowColor: scheme.primary.withValues(alpha: 0.35),
+              height: 48,
+              shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+              tintColor: scheme.primary.withValues(alpha: 0.22),
+              glowColor: Colors.transparent,
               label: 'افزودن سرشماره',
               onTap: () => showAddSenderSheet(context),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_rounded, size: 22, color: scheme.primary),
+                    Icon(Icons.add_rounded, size: 20, color: scheme.primary),
                     const SizedBox(width: 8),
                     Text(
                       'افزودن سرشماره',
                       style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: scheme.onSurface,
                       ),
                     ),
@@ -221,12 +226,12 @@ class _SenderTile extends StatelessWidget {
     final bool isDark = theme.brightness == Brightness.dark;
 
     return SiahehGlassCard(
-      radius: 20,
-      margin: const EdgeInsets.only(bottom: 10),
+      radius: 16,
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          BankLogo(bankKey: sender.bank.key, size: 46),
+          BankLogo(bankKey: sender.bank.key, size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -240,27 +245,26 @@ class _SenderTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                     if (sender.autoDetected) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 8,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(6),
+                          color: scheme.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           'خودکار',
-                          style: TextStyle(
-                            fontSize: 10,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.primary,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -271,14 +275,16 @@ class _SenderTile extends StatelessWidget {
                 Text(
                   PersianFormat.digits(sender.number),
                   textDirection: TextDirection.ltr,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.6),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.textSecondary(theme.brightness),
+                    fontFeatures: AppFonts.tabularNumbers,
                   ),
                 ),
                 Text(
                   PersianFormat.digits('${sender.messageCount} پیامک بانکی'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.6),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.textMuted(theme.brightness),
+                    fontFeatures: AppFonts.tabularNumbers,
                   ),
                 ),
               ],

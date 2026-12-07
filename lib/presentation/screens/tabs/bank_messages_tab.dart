@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
+import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
@@ -185,16 +187,16 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
                     children: [
                       FilterActionButton(
                         activeCount: activeFilterCount,
-                        size: 42,
+                        size: 40,
                         onTap: () => _openFilterSheet(mapper),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       GlassButton.custom(
                         useOwnLayer: true,
                         quality: GlassQuality.standard,
-                        width: 42,
-                        height: 42,
-                        stretch: 0.15,
+                        width: 40,
+                        height: 40,
+                        stretch: 0.12,
                         label: _searching ? 'بستن جستجو' : 'جستجو',
                         onTap: () {
                           setState(() {
@@ -210,13 +212,13 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
                           color: scheme.onSurface,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       GlassButton.custom(
                         useOwnLayer: true,
                         quality: GlassQuality.standard,
-                        width: 42,
-                        height: 42,
-                        stretch: 0.15,
+                        width: 40,
+                        height: 40,
+                        stretch: 0.12,
                         enabled: !state.syncing,
                         label: 'بروزرسانی پیامک‌ها',
                         onTap: () => context.read<FinanceBloc>().add(
@@ -224,8 +226,8 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
                         ),
                         child: state.syncing
                             ? SizedBox(
-                                width: 18,
-                                height: 18,
+                                width: 16,
+                                height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   color: scheme.primary,
@@ -252,14 +254,14 @@ class _BankMessagesTabState extends State<BankMessagesTab> {
                 useOwnLayer: true,
                 quality: GlassQuality.standard,
                 settings: SiahehGlass.inputSettings(theme.brightness),
-                placeholder: 'جستجو در متن پیامک، نام بانک یا سرشماره...',
-                searchIconColor: scheme.onSurface.withValues(alpha: 0.65),
-                clearIconColor: scheme.onSurface.withValues(alpha: 0.65),
+                placeholder: 'جستجو',
+                searchIconColor: AppColors.textSecondary(theme.brightness),
+                clearIconColor: AppColors.textSecondary(theme.brightness),
                 textStyle: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
                 placeholderStyle: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurface.withValues(alpha: 0.52),
+                  color: AppColors.textMuted(theme.brightness),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -418,22 +420,26 @@ class _BankMessageCard extends StatelessWidget {
 
     final (String kindLabel, Color kindColor) = switch (message.kind) {
       BankSmsKind.transaction => ('تراکنش', scheme.secondary),
-      BankSmsKind.otp => ('رمز پویا', Colors.orange),
+      BankSmsKind.otp => ('رمز پویا', AppColors.amber(theme.brightness)),
       BankSmsKind.info => ('اطلاع‌رسانی', scheme.primary),
       BankSmsKind.unparsed => ('پارس‌نشده', scheme.error),
     };
 
+    final String senderDisplay = PersianFormat.ltrIsolate(
+      PersianFormat.digits(message.senderAddress),
+    );
+
     return SiahehGlassCard(
-      radius: 20,
+      radius: 16,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              BankLogo(bankKey: message.bank.key, size: 36),
-              const SizedBox(width: 10),
+              BankLogo(bankKey: message.bank.key, size: 32),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,41 +447,42 @@ class _BankMessageCard extends StatelessWidget {
                     Text(
                       message.bank.name,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
-                      PersianFormat.digits(
-                        '${message.senderAddress} • ${message.dateLabel} ${message.timeLabel}',
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurface.withValues(alpha: 0.55),
+                      '$senderDisplay • ${PersianFormat.digits('${message.dateLabel} ${message.timeLabel}')}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary(theme.brightness),
+                        fontFeatures: AppFonts.tabularNumbers,
                       ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: kindColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   kindLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w500,
                     color: kindColor,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             message.body,
-            style: theme.textTheme.bodySmall?.copyWith(height: 1.7),
+            style: theme.textTheme.bodySmall?.copyWith(
+              height: 1.65,
+              color: scheme.onSurface.withValues(alpha: 0.88),
+            ),
           ),
           const SizedBox(height: 8),
           Row(
