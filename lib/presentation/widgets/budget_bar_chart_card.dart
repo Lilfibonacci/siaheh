@@ -94,19 +94,20 @@ class BudgetBarChartCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                GlassInteractionSilence(
-                  child: SiahehGlassChip(
-                    selected: false,
-                    accentColor: scheme.primary,
-                    icon: Icon(
-                      items.isEmpty ? Icons.add_rounded : Icons.tune_rounded,
-                      size: 16,
-                      color: scheme.primary,
+                if (items.isNotEmpty)
+                  GlassInteractionSilence(
+                    child: SiahehGlassChip(
+                      selected: false,
+                      accentColor: scheme.primary,
+                      icon: Icon(
+                        Icons.tune_rounded,
+                        size: 16,
+                        color: scheme.primary,
+                      ),
+                      label: 'ویرایش',
+                      onTap: onManageTap,
                     ),
-                    label: items.isEmpty ? 'افزودن سقف' : 'ویرایش',
-                    onTap: onManageTap,
                   ),
-                ),
               ],
             ),
             if (items.isEmpty) ...[
@@ -134,10 +135,14 @@ class BudgetBarChartCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              SiahehPrimaryGlassButton(
-                label: 'تعریف اولین بودجه',
-                icon: Icons.add_rounded,
-                onTap: onManageTap,
+              Center(
+                child: SiahehGlassPillButton(
+                  label: 'تعریف اولین بودجه',
+                  icon: Icons.add_rounded,
+                  accentLime: true,
+                  height: 40,
+                  onTap: onManageTap,
+                ),
               ),
             ] else ...[
               if (alertItems.isNotEmpty) ...[
@@ -323,8 +328,8 @@ class BudgetBarChartCard extends StatelessWidget {
             fitInsideHorizontally: true,
             fitInsideVertically: true,
             getTooltipColor: (_) => isDark
-                ? const Color(0xFF1D2428)
-                : const Color(0xFF1A1F24),
+                ? AppColors.darkSurfaceLight
+                : AppColors.obsidian,
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               if (group.x < 0 || group.x >= items.length) return null;
               final BudgetProgressItem item = items[group.x];
@@ -625,17 +630,14 @@ class _BudgetProgressRow extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: 'ویرایش سقف',
-              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-              padding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              onPressed: onEditTap,
-              icon: Icon(
-                Icons.edit_outlined,
-                size: 18,
-                color: AppColors.textMuted(theme.brightness),
-              ),
+            const SizedBox(width: 12),
+            SiahehGlassIconButton(
+              icon: Icons.edit_outlined,
+              label: 'ویرایش سقف',
+              size: 34,
+              iconSize: 16,
+              iconColor: AppColors.textMuted(theme.brightness),
+              onTap: onEditTap,
             ),
           ],
         ),

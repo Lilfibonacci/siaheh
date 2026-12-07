@@ -229,17 +229,18 @@ class _JalaliPeriodPickerContentState extends State<JalaliPeriodPickerContent> {
           const SizedBox(height: 16),
           // Year selector bar
           SiahehGlassCard(
-            radius: 18,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            radius: 16,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Row(
               children: [
-                IconButton(
-                  tooltip: 'سال قبل',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: _selectedYear > 1390
+                SiahehGlassIconButton(
+                  icon: Icons.chevron_right_rounded,
+                  label: 'سال قبل',
+                  size: 34,
+                  iconSize: 20,
+                  onTap: _selectedYear > 1390
                       ? () => setState(() => _selectedYear--)
                       : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
                 ),
                 Expanded(
                   child: Center(
@@ -247,17 +248,19 @@ class _JalaliPeriodPickerContentState extends State<JalaliPeriodPickerContent> {
                       PersianFormat.digits('سال $_selectedYear'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
+                        fontFeatures: AppFonts.tabularNumbers,
                       ),
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'سال بعد',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: _selectedYear < _nowJalali.year
+                SiahehGlassIconButton(
+                  icon: Icons.chevron_left_rounded,
+                  label: 'سال بعد',
+                  size: 34,
+                  iconSize: 20,
+                  onTap: _selectedYear < _nowJalali.year
                       ? () => setState(() => _selectedYear++)
                       : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
                 ),
               ],
             ),

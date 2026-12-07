@@ -108,24 +108,22 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
               }
             },
             backgroundColor: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.04),
-            indicatorColor: isDark
-                ? scheme.primary.withValues(alpha: 0.24)
-                : Colors.white.withValues(alpha: 0.94),
-            selectedTextStyle: TextStyle(
+                ? AppColors.pureWhite.withValues(alpha: 0.06)
+                : AppColors.obsidian.withValues(alpha: 0.05),
+            indicatorColor: AppColors.lime.withValues(alpha: isDark ? 0.90 : 0.92),
+            selectedTextStyle: const TextStyle(
               fontFamily: AppFonts.family,
               fontSize: 13,
               fontWeight: FontWeight.w700,
               letterSpacing: 0,
-              color: isDark ? scheme.primary : scheme.onSurface,
+              color: AppColors.obsidian,
             ),
             unselectedTextStyle: TextStyle(
               fontFamily: AppFonts.family,
               fontSize: 13,
               fontWeight: FontWeight.w500,
               letterSpacing: 0,
-              color: scheme.onSurface.withValues(alpha: 0.68),
+              color: AppColors.textSecondary(theme.brightness),
             ),
             segments: [
               const GlassSegment(label: 'این ماه'),
@@ -143,82 +141,35 @@ class _ExpenseDonutState extends State<ExpenseDonut> {
                   // Active Jalali month bar with quick prev/next & picker trigger
                   Row(
                     children: [
-                      IconButton(
-                        tooltip: 'ماه قبل',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => widget.onMonthChanged(
+                      SiahehGlassIconButton(
+                        icon: Icons.chevron_right_rounded,
+                        label: 'ماه قبل',
+                        size: 34,
+                        iconSize: 20,
+                        onTap: () => widget.onMonthChanged(
                           widget.selectedMonth.previousMonth(),
-                        ),
-                        icon: Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurface.withValues(alpha: 0.75),
                         ),
                       ),
                       Expanded(
                         child: Center(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
+                          child: SiahehGlassPillButton(
+                            icon: Icons.calendar_month_rounded,
+                            trailingIcon: Icons.keyboard_arrow_down_rounded,
+                            label: widget.selectedMonth.label,
                             onTap: widget.onPickCustomMonth,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.06)
-                                    : Colors.black.withValues(alpha: 0.04),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.calendar_month_rounded,
-                                    size: 16,
-                                    color: scheme.primary,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      widget.selectedMonth.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                            fontFeatures: AppFonts.tabularNumbers,
-                                          ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    size: 16,
-                                    color: scheme.onSurface.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'ماه بعد',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: canGoNextMonth
+                      SiahehGlassIconButton(
+                        icon: Icons.chevron_left_rounded,
+                        label: 'ماه بعد',
+                        size: 34,
+                        iconSize: 20,
+                        onTap: canGoNextMonth
                             ? () => widget.onMonthChanged(
                                 widget.selectedMonth.nextMonth(),
                               )
                             : null,
-                        icon: Icon(
-                          Icons.chevron_left_rounded,
-                          color: canGoNextMonth
-                              ? scheme.onSurface.withValues(alpha: 0.75)
-                              : scheme.onSurface.withValues(alpha: 0.22),
-                        ),
                       ),
                     ],
                   ),

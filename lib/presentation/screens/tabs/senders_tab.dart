@@ -177,8 +177,8 @@ class SendersTab extends StatelessWidget {
               useOwnLayer: true,
               height: 48,
               shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-              tintColor: scheme.primary.withValues(alpha: 0.22),
-              glowColor: Colors.transparent,
+              tintColor: AppColors.lime.withValues(alpha: 0.90),
+              glowColor: AppColors.lime.withValues(alpha: 0.22),
               label: 'افزودن سرشماره',
               onTap: () => showAddSenderSheet(context),
               child: Padding(
@@ -186,13 +186,17 @@ class SendersTab extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_rounded, size: 20, color: scheme.primary),
+                    const Icon(
+                      Icons.add_rounded,
+                      size: 20,
+                      color: AppColors.obsidian,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'افزودن سرشماره',
                       style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.obsidian,
                       ),
                     ),
                   ],
@@ -290,17 +294,15 @@ class _SenderTile extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'حذف سرشماره',
-            visualDensity: VisualDensity.compact,
-            onPressed: onDelete,
-            icon: Icon(
-              Icons.delete_outline_rounded,
-              size: 20,
-              color: scheme.onSurface.withValues(alpha: 0.55),
-            ),
+          SiahehGlassIconButton(
+            icon: Icons.delete_outline_rounded,
+            label: 'حذف سرشماره',
+            size: 34,
+            iconSize: 18,
+            iconColor: AppColors.textMuted(theme.brightness),
+            onTap: onDelete,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
           GlassSwitch(
             useOwnLayer: true,
             quality: GlassQuality.standard,
@@ -308,9 +310,9 @@ class _SenderTile extends StatelessWidget {
             onChanged: onChanged,
             width: 42,
             height: 21,
-            activeColor: scheme.secondary,
+            activeColor: isDark ? AppColors.lime : AppColors.limeInkLight,
             inactiveColor: isDark
-                ? Colors.white.withValues(alpha: 0.18)
+                ? Colors.white.withValues(alpha: 0.16)
                 : Colors.black.withValues(alpha: 0.14),
             semanticLabel: sender.bank.name,
           ),

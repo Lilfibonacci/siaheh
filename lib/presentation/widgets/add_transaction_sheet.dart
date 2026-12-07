@@ -640,12 +640,14 @@ class _InlineJalaliDatePickerState extends State<_InlineJalaliDatePicker> {
           padding: const EdgeInsets.fromLTRB(16, 4, 20, 10),
           child: Row(
             children: [
-              IconButton(
-                tooltip: 'بازگشت',
-                onPressed: widget.onBack,
-                icon: const Icon(Icons.arrow_forward_rounded),
+              SiahehGlassIconButton(
+                icon: Icons.arrow_forward_rounded,
+                label: 'بازگشت',
+                size: 36,
+                iconSize: 18,
+                onTap: widget.onBack,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'انتخاب تاریخ شمسی',

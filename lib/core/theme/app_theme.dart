@@ -100,7 +100,7 @@ class AppTheme {
   }
 
   // ---------------------------------------------------------------------------
-  // Light Mode (Warm Paper)
+  // Light Mode (`#FFFFFF` glass + `#0B0B0C` ink + `#C6F432` accent)
   // ---------------------------------------------------------------------------
   static ThemeData get lightTheme {
     final Color hairline = AppColors.hairline(Brightness.light);
@@ -108,20 +108,20 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBackground,
-      primaryColor: AppColors.goldLightTheme,
+      primaryColor: AppColors.limeInkLight,
       fontFamily: AppFonts.family,
       textTheme: _buildPersianTextTheme(
         AppColors.lightTextPrimary,
         AppColors.lightTextSecondary,
       ),
       colorScheme: const ColorScheme.light(
-        primary: AppColors.goldLightTheme,
+        primary: AppColors.limeInkLight,
         secondary: AppColors.emeraldLight,
         surface: AppColors.lightSurface,
         surfaceContainerHighest: AppColors.lightSurfaceVariant,
         error: AppColors.crimsonLight,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
+        onPrimary: AppColors.pureWhite,
+        onSecondary: AppColors.pureWhite,
         onSurface: AppColors.lightTextPrimary,
         outline: AppColors.lightBorder,
       ),
@@ -156,8 +156,8 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white.withValues(alpha: 0.72),
-        selectedColor: AppColors.goldLightTheme.withValues(alpha: 0.16),
+        backgroundColor: AppColors.pureWhite.withValues(alpha: 0.78),
+        selectedColor: AppColors.lime.withValues(alpha: 0.36),
         side: BorderSide(color: hairline),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: const TextStyle(
@@ -168,7 +168,7 @@ class AppTheme {
           fontFamily: AppFonts.family,
         ),
         secondaryLabelStyle: const TextStyle(
-          color: AppColors.goldLightTheme,
+          color: AppColors.obsidian,
           fontSize: 13,
           fontWeight: FontWeight.w700,
           letterSpacing: 0,
@@ -177,7 +177,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.72),
+        fillColor: AppColors.pureWhite.withValues(alpha: 0.78),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: hairline),
@@ -189,7 +189,7 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: AppColors.goldLightTheme,
+            color: AppColors.limeInkLight,
             width: 1.5,
           ),
         ),
@@ -199,7 +199,7 @@ class AppTheme {
   }
 
   // ---------------------------------------------------------------------------
-  // Dark Mode (Warm Graphite)
+  // Dark Mode (`#0B0B0C` obsidian + `#FFFFFF` text + `#C6F432` lime)
   // ---------------------------------------------------------------------------
   static ThemeData get darkTheme {
     final Color hairline = AppColors.hairline(Brightness.dark);
@@ -207,20 +207,20 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      primaryColor: AppColors.goldDarkTheme,
+      primaryColor: AppColors.lime,
       fontFamily: AppFonts.family,
       textTheme: _buildPersianTextTheme(
         AppColors.darkTextPrimary,
         AppColors.darkTextSecondary,
       ),
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.goldDarkTheme,
+        primary: AppColors.lime,
         secondary: AppColors.emeraldDark,
         surface: AppColors.darkSurface,
         surfaceContainerHighest: AppColors.darkSurfaceLight,
         error: AppColors.crimsonDark,
-        onPrimary: AppColors.darkBackground,
-        onSecondary: AppColors.darkTextPrimary,
+        onPrimary: AppColors.obsidian,
+        onSecondary: AppColors.obsidian,
         onSurface: AppColors.darkTextPrimary,
         outline: AppColors.darkBorder,
       ),
@@ -255,8 +255,8 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white.withValues(alpha: 0.06),
-        selectedColor: AppColors.goldDarkTheme.withValues(alpha: 0.20),
+        backgroundColor: AppColors.pureWhite.withValues(alpha: 0.06),
+        selectedColor: AppColors.lime.withValues(alpha: 0.22),
         side: BorderSide(color: hairline),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: const TextStyle(
@@ -267,7 +267,7 @@ class AppTheme {
           fontFamily: AppFonts.family,
         ),
         secondaryLabelStyle: const TextStyle(
-          color: AppColors.goldDarkTheme,
+          color: AppColors.lime,
           fontSize: 13,
           fontWeight: FontWeight.w700,
           letterSpacing: 0,
@@ -276,7 +276,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.06),
+        fillColor: AppColors.pureWhite.withValues(alpha: 0.06),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: hairline),
@@ -287,10 +287,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.goldDarkTheme,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: AppColors.lime, width: 1.5),
         ),
       ),
       dividerTheme: DividerThemeData(color: hairline, thickness: 1),

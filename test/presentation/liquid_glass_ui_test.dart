@@ -243,6 +243,7 @@ void main() {
     expect(find.byType(GlassTabBar), findsOneWidget);
     expect(find.text('تنظیمات'), findsOneWidget);
     expect(find.text('آخرین تراکنش‌ها'), findsNothing);
+    expect(find.text('پیامک‌ها'), findsNothing);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(AccountCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
@@ -416,6 +417,7 @@ void main() {
     expect(find.byType(GlassTabBar), findsOneWidget);
     expect(find.text('تنظیمات'), findsOneWidget);
     expect(find.text('آخرین تراکنش‌ها'), findsNothing);
+    expect(find.text('پیامک‌ها'), findsNothing);
     expect(find.byType(BalanceHeaderCard), findsOneWidget);
     expect(find.byType(ExpenseDonut), findsOneWidget);
 
@@ -530,8 +532,9 @@ void main() {
     expect(find.byType(BarChart), findsOneWidget);
     expect(find.text('اخطار رسیدن به ۸۰٪ سقف بودجه'), findsOneWidget);
 
-    // Open budget management sheet and add an overall limit (20,000 Toman -> 200,000 Rials -> 125% exceeded!)
-    await tester.tap(find.text('مدیریت بودجه'));
+    // Open budget management sheet via the single 'ویرایش' button and add an overall limit.
+    expect(find.text('مدیریت بودجه'), findsNothing);
+    await tester.tap(find.text('ویرایش'));
     await tester.pumpAndSettle();
     expect(find.byType(GlassSheet), findsOneWidget);
     expect(find.text('مدیریت بودجه ماهانه'), findsOneWidget);
@@ -582,6 +585,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('هنوز بودجه ماهانه‌ای تعریف نشده است'), findsOneWidget);
+    expect(find.text('افزودن سقف'), findsNothing);
+    expect(find.text('مدیریت بودجه'), findsNothing);
     expect(find.text('تعریف اولین بودجه'), findsOneWidget);
   });
 

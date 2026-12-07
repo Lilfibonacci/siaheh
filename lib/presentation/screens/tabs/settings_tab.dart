@@ -34,7 +34,6 @@ class SettingsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
     final Brightness brightness = theme.brightness;
     final bool isDark = brightness == Brightness.dark;
 
@@ -54,9 +53,9 @@ class SettingsTab extends StatelessWidget {
 
     final Color dividerColor = AppColors.hairline(brightness);
     final Color mutedColor = AppColors.textSecondary(brightness);
-    final Color emerald = isDark
-        ? AppColors.emeraldDark
-        : AppColors.emeraldLight;
+    final Color switchAccent = isDark
+        ? AppColors.lime
+        : AppColors.limeInkLight;
 
     return SafeArea(
       bottom: false,
@@ -126,17 +125,17 @@ class SettingsTab extends StatelessWidget {
                   context.read<ThemeBloc>().add(ThemeSelected(mode));
                 },
                 backgroundColor: isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.04),
-                indicatorColor: isDark
-                    ? scheme.primary.withValues(alpha: 0.24)
-                    : Colors.white.withValues(alpha: 0.94),
-                selectedTextStyle: TextStyle(
+                    ? AppColors.pureWhite.withValues(alpha: 0.06)
+                    : AppColors.obsidian.withValues(alpha: 0.05),
+                indicatorColor: AppColors.lime.withValues(
+                  alpha: isDark ? 0.90 : 0.92,
+                ),
+                selectedTextStyle: const TextStyle(
                   fontFamily: AppFonts.family,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0,
-                  color: isDark ? scheme.primary : scheme.onSurface,
+                  color: AppColors.obsidian,
                 ),
                 unselectedTextStyle: TextStyle(
                   fontFamily: AppFonts.family,
@@ -172,7 +171,7 @@ class SettingsTab extends StatelessWidget {
                     trailing: _CompactGlassSwitch(
                       value: securityState.isEnabled,
                       semanticLabel: 'قفل امنیتی برنامه',
-                      activeColor: scheme.primary,
+                      activeColor: switchAccent,
                       onChanged: (_) => context.read<SecurityBloc>().add(
                         const SecurityLockToggled(),
                       ),
@@ -191,7 +190,7 @@ class SettingsTab extends StatelessWidget {
                     trailing: _CompactGlassSwitch(
                       value: securityState.privacyModeEnabled,
                       semanticLabel: 'حالت حریم خصوصی',
-                      activeColor: scheme.secondary,
+                      activeColor: switchAccent,
                       onChanged: (_) => context.read<SecurityBloc>().add(
                         const SecurityPrivacyModeToggled(),
                       ),
@@ -206,20 +205,18 @@ class SettingsTab extends StatelessWidget {
                     title: 'ضمانت ۱۰۰٪ آفلاین',
                     subtitle:
                         'بدون مجوز اینترنت • ذخیره فقط روی حافظه دستگاه',
-                    trailing: Container(
+                    trailing: SiahehGlassCard(
+                      radius: 8,
+                      tintColor: AppColors.lime,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
-                      decoration: BoxDecoration(
-                        color: emerald.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
                       child: Text(
                         'آفلاین',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: emerald,
-                          fontWeight: FontWeight.w500,
+                          color: isDark ? AppColors.lime : AppColors.obsidian,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -498,18 +495,13 @@ class _IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Brightness brightness = Theme.of(context).brightness;
-    final bool isDark = brightness == Brightness.dark;
-    return Container(
+    return SiahehGlassCard(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(
-        color: (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary)
-            .withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.hairline(brightness)),
+      radius: 10,
+      child: Center(
+        child: Icon(icon, size: 18, color: AppColors.textSecondary(brightness)),
       ),
-      alignment: Alignment.center,
-      child: Icon(icon, size: 18, color: AppColors.textSecondary(brightness)),
     );
   }
 }

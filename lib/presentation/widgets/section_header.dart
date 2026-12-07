@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:siaheh/core/theme/siaheh_glass.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
@@ -28,19 +29,10 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (actionLabel != null)
-            TextButton(
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              ),
-              onPressed: onAction,
-              child: Text(
-                actionLabel!,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+            SiahehGlassPillButton(
+              label: actionLabel!,
+              accentLime: true,
+              onTap: onAction ?? () {},
             ),
         ],
       ),

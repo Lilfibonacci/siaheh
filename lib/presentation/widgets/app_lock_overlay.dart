@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
@@ -40,22 +41,22 @@ class AppLockOverlay extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
+                          SiahehGlassCard(
                             width: 64,
                             height: 64,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: scheme.primary.withValues(alpha: 0.14),
-                              border: Border.all(
-                                color: AppColors.hairline(theme.brightness),
-                                width: 1,
+                            shape: const LiquidOval(),
+                            tintColor: AppColors.lime,
+                            borderColor: isDark
+                                ? AppColors.lime.withValues(alpha: 0.30)
+                                : AppColors.hairline(theme.brightness),
+                            child: Center(
+                              child: Icon(
+                                Icons.fingerprint_rounded,
+                                size: 32,
+                                color: isDark
+                                    ? AppColors.lime
+                                    : AppColors.obsidian,
                               ),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.fingerprint_rounded,
-                              size: 32,
-                              color: scheme.primary,
                             ),
                           ),
                           const SizedBox(height: 20),

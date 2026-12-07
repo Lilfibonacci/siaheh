@@ -489,15 +489,19 @@ class _BankMessageCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (onOpenTransaction != null)
-                TextButton.icon(
-                  onPressed: onOpenTransaction,
-                  icon: const Icon(Icons.receipt_long_rounded, size: 16),
-                  label: const Text('مشاهده تراکنش'),
+                SiahehGlassPillButton(
+                  icon: Icons.receipt_long_rounded,
+                  label: 'مشاهده تراکنش',
+                  accentLime: true,
+                  onTap: onOpenTransaction!,
                 ),
-              IconButton(
-                tooltip: 'کپی متن پیامک',
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
+              const SizedBox(width: 8),
+              SiahehGlassIconButton(
+                icon: Icons.copy_rounded,
+                label: 'کپی متن پیامک',
+                size: 32,
+                iconSize: 16,
+                onTap: () {
                   Clipboard.setData(ClipboardData(text: message.body));
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -506,7 +510,6 @@ class _BankMessageCard extends StatelessWidget {
                     ),
                   );
                 },
-                icon: const Icon(Icons.copy_rounded, size: 18),
               ),
             ],
           ),

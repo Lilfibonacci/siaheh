@@ -222,13 +222,14 @@ class _TransactionsTabState extends State<TransactionsTab> {
                         width: 40,
                         height: 40,
                         stretch: 0.12,
-                        tintColor: scheme.primary.withValues(alpha: 0.20),
+                        tintColor: AppColors.lime.withValues(alpha: 0.90),
+                        glowColor: Colors.transparent,
                         label: 'افزودن تراکنش دستی',
                         onTap: () => showAddTransactionSheet(context),
-                        child: Icon(
+                        child: const Icon(
                           Icons.add_rounded,
                           size: 20,
-                          color: scheme.primary,
+                          color: AppColors.obsidian,
                         ),
                       ),
                       const SizedBox(width: 8),

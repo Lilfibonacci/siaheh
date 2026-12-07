@@ -21,11 +21,9 @@ import 'package:siaheh/presentation/widgets/section_header.dart';
 class HomeTab extends StatefulWidget {
   const HomeTab({
     super.key,
-    required this.onSeeAllMessages,
     required this.onCategorySelected,
   });
 
-  final VoidCallback onSeeAllMessages;
   final void Function(String? categoryName, JalaliDateFilter monthFilter)
       onCategorySelected;
 
@@ -96,11 +94,16 @@ class _HomeTabState extends State<HomeTab> {
                     width: 40,
                     height: 40,
                     shape: const LiquidOval(),
-                    borderColor: AppColors.hairline(theme.brightness),
+                    tintColor: AppColors.lime,
+                    borderColor: theme.brightness == Brightness.dark
+                        ? AppColors.lime.withValues(alpha: 0.30)
+                        : AppColors.hairline(theme.brightness),
                     child: Center(
                       child: Icon(
                         Icons.account_balance_wallet_rounded,
-                        color: theme.colorScheme.primary,
+                        color: theme.brightness == Brightness.dark
+                            ? AppColors.lime
+                            : AppColors.obsidian,
                         size: 20,
                       ),
                     ),
@@ -148,11 +151,7 @@ class _HomeTabState extends State<HomeTab> {
                 const SecurityPrivacyModeToggled(),
               ),
             ),
-            SectionHeader(
-              title: 'حساب‌های من',
-              actionLabel: 'پیامک‌ها',
-              onAction: widget.onSeeAllMessages,
-            ),
+            const SectionHeader(title: 'حساب‌های من'),
             if (accounts.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -202,11 +201,7 @@ class _HomeTabState extends State<HomeTab> {
                     widget.onCategorySelected(category, _selectedMonth),
               ),
             ],
-            SectionHeader(
-              title: 'بودجه ماهانه',
-              actionLabel: 'مدیریت بودجه',
-              onAction: () => showBudgetManageSheet(context),
-            ),
+            const SectionHeader(title: 'بودجه ماهانه'),
             BudgetBarChartCard(
               selectedMonth: _selectedMonth,
               items: budgetItems,

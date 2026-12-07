@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:siaheh/core/theme/app_colors.dart';
 
-/// Centralized Liquid Glass design tokens, primitives, and calm tonal backdrop
-/// tailored for Siaheh's warm-graphite (dark) and warm-ivory (light) ledger.
+/// Centralized Liquid Glass design tokens, reusable 100%-glass primitives, and
+/// ambient refraction backdrop tailored for `#0B0B0C` • `#FFFFFF` • `#C6F432`.
 class SiahehGlass {
   SiahehGlass._();
 
@@ -15,66 +15,66 @@ class SiahehGlass {
     style: GlassStyle.ios27,
     dark: GlassThemeVariant(
       settings: GlassThemeSettings.ios27Dark.copyWith(
-        glassColor: const Color(0x361C1A17),
-        blur: 8,
+        glassColor: const Color(0x42161619),
+        blur: 10,
         frost: 0,
-        saturation: 1.18,
+        saturation: 1.25,
       ),
       glowColors: const GlassGlowColors(
-        primary: AppColors.goldDarkTheme,
+        primary: AppColors.lime,
         secondary: AppColors.emeraldDark,
         success: AppColors.emeraldDark,
         danger: AppColors.crimsonDark,
         info: AppColors.transferDark,
-        pressLight: Color(0x40D6B254),
+        pressLight: Color(0x52C6F432),
       ),
     ),
     light: GlassThemeVariant(
       settings: GlassThemeSettings.ios27Light.copyWith(
-        glassColor: const Color(0xB8FFFFFF),
-        blur: 8,
+        glassColor: const Color(0xCCFFFFFF),
+        blur: 10,
         frost: 0,
-        saturation: 1.22,
+        saturation: 1.25,
       ),
       glowColors: const GlassGlowColors(
-        primary: AppColors.goldLightTheme,
+        primary: AppColors.lime,
         secondary: AppColors.emeraldLight,
         success: AppColors.emeraldLight,
         danger: AppColors.crimsonLight,
         info: AppColors.transferLight,
-        pressLight: Color(0x339F7418),
+        pressLight: Color(0x40C6F432),
       ),
     ),
   );
 
-  /// Neutral smoked-glass settings for the primary [BalanceHeaderCard] hero.
+  /// Refractive smoked/frosted glass settings for [BalanceHeaderCard].
   static LiquidGlassSettings heroCardSettings(Brightness brightness) {
     final bool isDark = brightness == Brightness.dark;
     if (isDark) {
       return const LiquidGlassSettings(
-        glassColor: Color(0x661C1A17),
-        blur: 6,
+        glassColor: Color(0x70161619),
+        blur: 8,
         frost: 0,
-        thickness: 20,
-        refractiveIndex: 1.18,
-        saturation: 1.15,
-        lightIntensity: 0.24,
+        thickness: 22,
+        refractiveIndex: 1.20,
+        saturation: 1.22,
+        lightIntensity: 0.28,
         ambientStrength: 0.10,
-        fresnelStrength: 0.24,
-        rimLight: 0.56,
+        fresnelStrength: 0.28,
+        rimLight: 0.65,
       );
     }
     return const LiquidGlassSettings(
-      glassColor: Color(0xCCFFFFFF),
-      blur: 6,
+      glassColor: Color(0xD9FFFFFF),
+      blur: 8,
       frost: 0,
-      thickness: 20,
-      refractiveIndex: 1.18,
-      saturation: 1.18,
-      lightIntensity: 0.20,
+      thickness: 22,
+      refractiveIndex: 1.20,
+      saturation: 1.22,
+      lightIntensity: 0.22,
       ambientStrength: 0.08,
-      fresnelStrength: 0.22,
-      rimLight: 0.85,
+      fresnelStrength: 0.24,
+      rimLight: 0.90,
     );
   }
 
@@ -87,32 +87,32 @@ class SiahehGlass {
     if (isDark) {
       return LiquidGlassSettings(
         glassColor: tintColor != null
-            ? tintColor.withValues(alpha: 0.14)
-            : const Color(0x9C1B1917),
+            ? tintColor.withValues(alpha: 0.16)
+            : const Color(0x9E161619),
         blur: 0,
         frost: 0,
         thickness: 16,
-        refractiveIndex: 1.16,
-        saturation: 1.15,
-        lightIntensity: 0.24,
+        refractiveIndex: 1.18,
+        saturation: 1.20,
+        lightIntensity: 0.26,
         ambientStrength: 0.08,
-        fresnelStrength: 0.22,
-        rimLight: 0.50,
+        fresnelStrength: 0.24,
+        rimLight: 0.56,
       );
     }
     return LiquidGlassSettings(
       glassColor: tintColor != null
-          ? tintColor.withValues(alpha: 0.12)
-          : const Color(0xD6FFFFFF),
+          ? tintColor.withValues(alpha: tintColor == AppColors.lime ? 0.36 : 0.14)
+          : const Color(0xDEFFFFFF),
       blur: 0,
       frost: 0,
       thickness: 16,
-      refractiveIndex: 1.16,
-      saturation: 1.18,
-      lightIntensity: 0.20,
+      refractiveIndex: 1.18,
+      saturation: 1.20,
+      lightIntensity: 0.22,
       ambientStrength: 0.08,
-      fresnelStrength: 0.20,
-      rimLight: 0.85,
+      fresnelStrength: 0.22,
+      rimLight: 0.88,
     );
   }
 
@@ -124,32 +124,33 @@ class SiahehGlass {
   }) {
     final bool isDark = brightness == Brightness.dark;
     final Color effectiveAccent =
-        accent ?? (isDark ? AppColors.goldDarkTheme : AppColors.goldLightTheme);
+        accent ?? (isDark ? AppColors.lime : AppColors.limeInkLight);
     if (isDark) {
       return LiquidGlassSettings(
         glassColor: selected
             ? effectiveAccent.withValues(alpha: 0.24)
-            : const Color(0x38201E1B),
+            : const Color(0x401C1C20),
         blur: 4,
         frost: 0,
         thickness: 14,
-        refractiveIndex: 1.16,
-        saturation: 1.15,
-        lightIntensity: 0.20,
-        rimLight: selected ? 0.65 : 0.42,
+        refractiveIndex: 1.18,
+        saturation: 1.20,
+        lightIntensity: 0.22,
+        rimLight: selected ? 0.70 : 0.46,
       );
     }
+    final Color lightSelectedFill = effectiveAccent == AppColors.limeInkLight
+        ? AppColors.lime.withValues(alpha: 0.42)
+        : effectiveAccent.withValues(alpha: 0.18);
     return LiquidGlassSettings(
-      glassColor: selected
-          ? effectiveAccent.withValues(alpha: 0.18)
-          : const Color(0xC2FFFFFF),
+      glassColor: selected ? lightSelectedFill : const Color(0xCCFFFFFF),
       blur: 4,
       frost: 0,
       thickness: 14,
-      refractiveIndex: 1.16,
-      saturation: 1.18,
+      refractiveIndex: 1.18,
+      saturation: 1.20,
       lightIntensity: 0.18,
-      rimLight: selected ? 0.85 : 0.72,
+      rimLight: selected ? 0.88 : 0.76,
     );
   }
 
@@ -158,54 +159,54 @@ class SiahehGlass {
     final bool isDark = brightness == Brightness.dark;
     if (isDark) {
       return const LiquidGlassSettings(
-        glassColor: Color(0x4D1B1917),
+        glassColor: Color(0x5217171A),
         blur: 6,
         frost: 0,
         thickness: 16,
-        refractiveIndex: 1.16,
-        saturation: 1.15,
-        lightIntensity: 0.20,
-        rimLight: 0.48,
+        refractiveIndex: 1.18,
+        saturation: 1.20,
+        lightIntensity: 0.22,
+        rimLight: 0.52,
       );
     }
     return const LiquidGlassSettings(
-      glassColor: Color(0xD2FFFFFF),
+      glassColor: Color(0xD8FFFFFF),
       blur: 6,
       frost: 0,
       thickness: 16,
-      refractiveIndex: 1.16,
-      saturation: 1.18,
+      refractiveIndex: 1.18,
+      saturation: 1.20,
       lightIntensity: 0.18,
-      rimLight: 0.82,
+      rimLight: 0.84,
     );
   }
 
-  /// Liquid Glass settings for small grouped panels.
+  /// Balanced Liquid Glass settings for small grouped panels.
   static LiquidGlassSettings cardSettings(Brightness brightness) {
     final bool isDark = brightness == Brightness.dark;
     if (isDark) {
       return const LiquidGlassSettings(
-        glassColor: Color(0x381B1917),
+        glassColor: Color(0x4018181B),
         blur: 6,
         frost: 0,
         thickness: 18,
-        refractiveIndex: 1.16,
-        saturation: 1.15,
-        lightIntensity: 0.20,
+        refractiveIndex: 1.18,
+        saturation: 1.20,
+        lightIntensity: 0.22,
         ambientStrength: 0.08,
-        rimLight: 0.46,
+        rimLight: 0.50,
       );
     }
     return const LiquidGlassSettings(
-      glassColor: Color(0xB8FFFFFF),
+      glassColor: Color(0xCCFFFFFF),
       blur: 6,
       frost: 0,
       thickness: 18,
-      refractiveIndex: 1.16,
-      saturation: 1.18,
+      refractiveIndex: 1.18,
+      saturation: 1.20,
       lightIntensity: 0.18,
       ambientStrength: 0.08,
-      rimLight: 0.80,
+      rimLight: 0.84,
     );
   }
 
@@ -214,25 +215,25 @@ class SiahehGlass {
     final bool isDark = brightness == Brightness.dark;
     if (isDark) {
       return const LiquidGlassSettings(
-        glassColor: Color(0xDE161513),
+        glassColor: Color(0xE0141416),
         blur: 14,
         frost: 0,
         thickness: 22,
-        refractiveIndex: 1.14,
-        saturation: 1.15,
-        lightIntensity: 0.18,
-        rimLight: 0.52,
+        refractiveIndex: 1.16,
+        saturation: 1.18,
+        lightIntensity: 0.20,
+        rimLight: 0.56,
       );
     }
     return const LiquidGlassSettings(
-      glassColor: Color(0xEBF8F5EF),
+      glassColor: Color(0xEDF8F9FB),
       blur: 14,
       frost: 0,
       thickness: 22,
-      refractiveIndex: 1.14,
+      refractiveIndex: 1.16,
       saturation: 1.18,
-      lightIntensity: 0.16,
-      rimLight: 0.84,
+      lightIntensity: 0.18,
+      rimLight: 0.88,
     );
   }
 
@@ -241,30 +242,30 @@ class SiahehGlass {
     final bool isDark = brightness == Brightness.dark;
     if (isDark) {
       return const LiquidGlassSettings(
-        glassColor: Color(0x66181614),
-        blur: 10,
+        glassColor: Color(0x6E141416),
+        blur: 12,
         frost: 0,
         thickness: 24,
-        refractiveIndex: 1.18,
-        saturation: 1.18,
-        rimLight: 0.68,
+        refractiveIndex: 1.20,
+        saturation: 1.24,
+        rimLight: 0.72,
         bodyShade: 0.18,
       );
     }
     return const LiquidGlassSettings(
-      glassColor: Color(0xCCFFFFFF),
-      blur: 10,
+      glassColor: Color(0xD8FFFFFF),
+      blur: 12,
       frost: 0,
       thickness: 24,
-      refractiveIndex: 1.18,
-      saturation: 1.24,
-      rimLight: 0.90,
+      refractiveIndex: 1.20,
+      saturation: 1.26,
+      rimLight: 0.92,
     );
   }
 }
 
 /// Real Liquid Glass card running the lightweight SDF specular shader
-/// with a quiet hairline border.
+/// with a crisp specular hairline border.
 class SiahehGlassCard extends StatelessWidget {
   const SiahehGlassCard({
     super.key,
@@ -331,8 +332,8 @@ class SiahehGlassCard extends StatelessWidget {
   }
 }
 
-/// Primary Liquid Glass CTA button with restrained brass-gold glass tint
-/// and clear label contrast without neon glow.
+/// Primary Electric Lime (`#C6F432`) Liquid Glass CTA button with obsidian
+/// `#0B0B0C` ink foreground (16.2:1 contrast in both Dark and Light modes).
 class SiahehPrimaryGlassButton extends StatelessWidget {
   const SiahehPrimaryGlassButton({
     super.key,
@@ -354,9 +355,7 @@ class SiahehPrimaryGlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
-    final Color foreground = isDark ? scheme.primary : AppColors.lightTextPrimary;
 
     final Widget button = GlassButton.custom(
       useOwnLayer: true,
@@ -367,8 +366,8 @@ class SiahehPrimaryGlassButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       shape: const LiquidRoundedSuperellipse(borderRadius: 14),
-      tintColor: scheme.primary.withValues(alpha: isDark ? 0.24 : 0.20),
-      glowColor: Colors.transparent,
+      tintColor: AppColors.lime.withValues(alpha: isDark ? 0.88 : 0.92),
+      glowColor: AppColors.lime.withValues(alpha: isDark ? 0.20 : 0.16),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -377,7 +376,7 @@ class SiahehPrimaryGlassButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: foreground),
+              Icon(icon, size: 18, color: AppColors.obsidian),
               const SizedBox(width: 8),
             ],
             Flexible(
@@ -386,11 +385,145 @@ class SiahehPrimaryGlassButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.obsidian,
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+
+    return GlassInteractionSilence(child: button);
+  }
+}
+
+/// Compact circular/rounded-square Liquid Glass icon action replacing plain
+/// Material [IconButton] controls throughout Siaheh.
+class SiahehGlassIconButton extends StatelessWidget {
+  const SiahehGlassIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.size = 36,
+    this.iconSize = 18,
+    this.iconColor,
+    this.tintColor,
+    this.circular = true,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final double size;
+  final double iconSize;
+  final Color? iconColor;
+  final Color? tintColor;
+  final bool circular;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool enabled = onTap != null;
+    final Color resolvedIconColor = (iconColor ?? theme.colorScheme.onSurface)
+        .withValues(alpha: enabled ? 0.85 : 0.28);
+
+    final Widget button = GlassButton.custom(
+      useOwnLayer: true,
+      quality: GlassQuality.standard,
+      width: size,
+      height: size,
+      stretch: 0.12,
+      enabled: enabled,
+      label: label,
+      shape: circular
+          ? const LiquidOval()
+          : const LiquidRoundedSuperellipse(borderRadius: 10),
+      tintColor: tintColor,
+      glowColor: Colors.transparent,
+      onTap: onTap ?? () {},
+      child: Center(
+        child: Icon(icon, size: iconSize, color: resolvedIconColor),
+      ),
+    );
+
+    return Tooltip(
+      message: label,
+      child: GlassInteractionSilence(child: button),
+    );
+  }
+}
+
+/// Compact Liquid Glass text/icon pill action replacing plain [TextButton] links.
+class SiahehGlassPillButton extends StatelessWidget {
+  const SiahehGlassPillButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.trailingIcon,
+    this.accentLime = false,
+    this.height = 32,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final IconData? trailingIcon;
+  final bool accentLime;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
+    final Color fgColor = accentLime
+        ? (isDark ? AppColors.lime : AppColors.obsidian)
+        : theme.colorScheme.onSurface;
+    final Color? tint = accentLime
+        ? AppColors.lime.withValues(alpha: isDark ? 0.16 : 0.42)
+        : null;
+
+    final Widget button = GlassButton.custom(
+      useOwnLayer: true,
+      quality: GlassQuality.standard,
+      height: height,
+      stretch: 0.10,
+      label: label,
+      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+      tintColor: tint,
+      glowColor: Colors.transparent,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 15, color: fgColor),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: fgColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (trailingIcon != null) ...[
+              const SizedBox(width: 4),
+              Icon(
+                trailingIcon,
+                size: 16,
+                color: fgColor.withValues(alpha: 0.72),
+              ),
+            ],
           ],
         ),
       ),
@@ -429,14 +562,21 @@ class SiahehGlassChip extends StatelessWidget {
     final ColorScheme scheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
     final Color accent = accentColor ?? scheme.primary;
+    final bool usingDefaultAccent = accentColor == null;
 
     final Color resolvedTextColor =
         labelColor ??
         (selected
-            ? (isDark
-                  ? Color.lerp(accent, AppColors.darkTextPrimary, 0.35)!
-                  : AppColors.lightTextPrimary)
-            : scheme.onSurface.withValues(alpha: 0.86));
+            ? (usingDefaultAccent
+                  ? (isDark ? AppColors.lime : AppColors.obsidian)
+                  : (isDark
+                        ? Color.lerp(accent, AppColors.pureWhite, 0.35)!
+                        : AppColors.obsidian))
+            : scheme.onSurface.withValues(alpha: 0.88));
+
+    final Color resolvedIconColor = usingDefaultAccent
+        ? (isDark ? AppColors.lime : AppColors.obsidian)
+        : (isDark ? Color.lerp(accent, AppColors.pureWhite, 0.25)! : accent);
 
     return GlassChip(
       useOwnLayer: true,
@@ -448,9 +588,7 @@ class SiahehGlassChip extends StatelessWidget {
       ),
       icon: icon,
       iconSize: 16,
-      iconColor: isDark
-          ? Color.lerp(accent, AppColors.darkTextPrimary, 0.25)
-          : accent,
+      iconColor: resolvedIconColor,
       label: label,
       selected: selected,
       selectedColor: Colors.transparent,
@@ -464,19 +602,13 @@ class SiahehGlassChip extends StatelessWidget {
       onDeleted: onDeleted,
       deleteIcon:
           deleteIcon ??
-          Icon(
-            Icons.close_rounded,
-            size: 16,
-            color: isDark
-                ? Color.lerp(accent, AppColors.darkTextPrimary, 0.35)
-                : accent,
-          ),
+          Icon(Icons.close_rounded, size: 16, color: resolvedIconColor),
     );
   }
 }
 
-/// Calm tonal backdrop behind scaffolds so Liquid Glass surfaces refract cleanly
-/// without distracting colorful blobs behind UI content.
+/// Obsidian (`#0B0B0C`) & crisp ivory (`#F4F5F7`) backdrop with restrained
+/// `#C6F432` and `#FFFFFF` luminance zones so Liquid Glass refraction stays vivid.
 class SiahehAmbientBackground extends StatelessWidget {
   const SiahehAmbientBackground({super.key, required this.child});
 
@@ -490,29 +622,67 @@ class SiahehAmbientBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: isDark
-                    ? const [
-                        Color(0xFF171512),
-                        AppColors.darkBackground,
-                        Color(0xFF0D0D0C),
-                      ]
-                    : const [
-                        Color(0xFFFBF8F1),
-                        AppColors.lightBackground,
-                        Color(0xFFEFECE3),
-                      ],
-                stops: const [0.0, 0.45, 1.0],
-              ),
+          child: ColoredBox(
+            color: isDark ? AppColors.obsidian : AppColors.lightBackground,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned(
+                  top: -110,
+                  right: -80,
+                  child: _AmbientGlow(
+                    size: 320,
+                    color: isDark
+                        ? AppColors.lime.withValues(alpha: 0.11)
+                        : AppColors.lime.withValues(alpha: 0.20),
+                  ),
+                ),
+                Positioned(
+                  bottom: -120,
+                  left: -90,
+                  child: _AmbientGlow(
+                    size: 300,
+                    color: isDark
+                        ? AppColors.pureWhite.withValues(alpha: 0.04)
+                        : AppColors.pureWhite.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
         child,
       ],
+    );
+  }
+}
+
+class _AmbientGlow extends StatelessWidget {
+  const _AmbientGlow({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                color,
+                color.withValues(alpha: color.a * 0.35),
+                color.withValues(alpha: 0),
+              ],
+              stops: const [0.0, 0.55, 1.0],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

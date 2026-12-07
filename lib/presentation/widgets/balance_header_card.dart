@@ -5,8 +5,8 @@ import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 
-/// Total balance Liquid Glass hero card with calm tonal glass surface
-/// focusing attention on the gold balance figure and monthly flow summary.
+/// Total balance Liquid Glass hero card built around `#0B0B0C`, `#FFFFFF`,
+/// and `#C6F432`, with nested Liquid Glass stat cards and privacy toggle.
 class BalanceHeaderCard extends StatefulWidget {
   const BalanceHeaderCard({
     super.key,
@@ -46,14 +46,16 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
     final ThemeData theme = Theme.of(context);
     final Brightness brightness = theme.brightness;
     final bool dark = brightness == Brightness.dark;
-    final Color gold = dark ? AppColors.goldDarkTheme : AppColors.goldLightTheme;
+    final Color balanceColor = dark ? AppColors.lime : AppColors.obsidian;
     final Color income = dark ? AppColors.emeraldDark : AppColors.emeraldLight;
     final Color expense = dark ? AppColors.crimsonDark : AppColors.crimsonLight;
     final Color labelColor = dark
-        ? AppColors.darkTextPrimary.withValues(alpha: 0.76)
+        ? AppColors.pureWhite.withValues(alpha: 0.76)
         : AppColors.lightTextSecondary;
     final Color valueColor = theme.colorScheme.onSurface;
-    final Color hairline = AppColors.hairline(brightness);
+    final Color border = dark
+        ? AppColors.lime.withValues(alpha: 0.22)
+        : AppColors.hairline(brightness);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -67,19 +69,20 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
                 colors: dark
                     ? [
-                        const Color(0xFF23211D).withValues(alpha: 0.42),
-                        const Color(0xFF171614).withValues(alpha: 0.34),
+                        AppColors.lime.withValues(alpha: 0.08),
+                        const Color(0xFF161619).withValues(alpha: 0.36),
+                        AppColors.obsidian.withValues(alpha: 0.44),
                       ]
                     : [
-                        const Color(0xFFFFFFFF).withValues(alpha: 0.86),
-                        const Color(0xFFF6F2EA).withValues(alpha: 0.72),
+                        AppColors.pureWhite.withValues(alpha: 0.88),
+                        AppColors.lime.withValues(alpha: 0.14),
                       ],
               ),
-              border: Border.all(color: hairline, width: 1),
+              border: Border.all(color: border, width: 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,25 +97,15 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                       ),
                     ),
                     const Spacer(),
-                    Material(
-                      color: dark
-                          ? AppColors.darkTextPrimary.withValues(alpha: 0.07)
-                          : AppColors.lightTextPrimary.withValues(alpha: 0.05),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: _toggleHidden,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Icon(
-                            _isHidden
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            color: labelColor,
-                            size: 18,
-                          ),
-                        ),
-                      ),
+                    SiahehGlassIconButton(
+                      icon: _isHidden
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      label: _isHidden ? 'نمایش موجودی' : 'مخفی کردن موجودی',
+                      size: 36,
+                      iconSize: 18,
+                      iconColor: labelColor,
+                      onTap: _toggleHidden,
                     ),
                   ],
                 ),
@@ -129,7 +122,7 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                               ? '••••••••'
                               : PersianFormat.toman(widget.totalRial),
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            color: gold,
+                            color: balanceColor,
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
                             height: 1.25,
@@ -165,7 +158,6 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                         isDark: dark,
                         valueColor: valueColor,
                         labelColor: labelColor,
-                        hairline: hairline,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -180,7 +172,6 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                         isDark: dark,
                         valueColor: valueColor,
                         labelColor: labelColor,
-                        hairline: hairline,
                       ),
                     ),
                   ],
@@ -203,7 +194,6 @@ class _MiniStat extends StatelessWidget {
     required this.isDark,
     required this.valueColor,
     required this.labelColor,
-    required this.hairline,
   });
 
   final String label;
@@ -213,20 +203,13 @@ class _MiniStat extends StatelessWidget {
   final bool isDark;
   final Color valueColor;
   final Color labelColor;
-  final Color hairline;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    return Container(
+    return SiahehGlassCard(
+      radius: 14,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.darkTextPrimary.withValues(alpha: 0.05)
-            : AppColors.lightSurface.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: hairline),
-      ),
       child: Row(
         children: [
           Container(

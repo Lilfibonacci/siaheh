@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
@@ -128,7 +129,7 @@ class FilterActionButton extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: scheme.primary,
+                  color: AppColors.lime,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -141,12 +142,12 @@ class FilterActionButton extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   PersianFormat.digits('$activeCount'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontFamily: AppFonts.family,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     fontFeatures: AppFonts.tabularNumbers,
-                    color: scheme.onPrimary,
+                    color: AppColors.obsidian,
                     height: 1.1,
                   ),
                 ),

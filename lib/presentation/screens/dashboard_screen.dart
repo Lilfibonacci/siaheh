@@ -97,13 +97,10 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
-    final Color activeAccent =
-        isDark ? AppColors.goldDarkTheme : AppColors.goldLightTheme;
-    final Color activeForeground =
-        isDark ? activeAccent : theme.colorScheme.onSurface;
-    final Color unselectedColor = theme.colorScheme.onSurface.withValues(
-      alpha: isDark ? 0.66 : 0.62,
-    );
+    final Color activeForeground = AppColors.obsidian;
+    final Color unselectedColor = isDark
+        ? AppColors.pureWhite.withValues(alpha: 0.68)
+        : AppColors.obsidian.withValues(alpha: 0.62);
     final bool showLockOverlay = context.select<SecurityBloc, bool>(
       (bloc) => bloc.state.isEnabled && bloc.state.isLocked,
     );
@@ -139,8 +136,6 @@ class _DashboardScreenState extends State<DashboardScreen>
             TickerMode(
               enabled: _index == 0,
               child: HomeTab(
-                onSeeAllMessages: () =>
-                    _openSubPage(const BankMessagesTab(showBackButton: true)),
                 onCategorySelected: _openCategoryTransactions,
               ),
             ),
@@ -195,9 +190,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             letterSpacing: 0,
             fontWeight: FontWeight.w500,
           ),
-          indicatorColor: isDark
-              ? activeAccent.withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.92),
+          indicatorColor: AppColors.lime.withValues(alpha: isDark ? 0.92 : 0.94),
           tabs: const [
             GlassTab(
               icon: Icon(Icons.home_outlined),
