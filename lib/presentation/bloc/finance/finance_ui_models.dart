@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
 import 'package:siaheh/domain/entities/category_ids.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
+import 'package:siaheh/domain/entities/jalali_date_filter.dart';
 
 export 'package:siaheh/domain/entities/jalali_date_filter.dart';
 
@@ -164,6 +165,76 @@ class UiSender {
   final bool enabled;
   final bool autoDetected;
   final int messageCount;
+}
+
+/// Aggregated income, expense, and savings summary for one Jalali month.
+class UiMonthlySummary {
+  const UiMonthlySummary({
+    required this.year,
+    required this.month,
+    required this.label,
+    required this.shortMonthName,
+    required this.incomeRial,
+    required this.expenseRial,
+    required this.netRial,
+    required this.savingsRatePercent,
+    required this.transactionCount,
+  });
+
+  final int year;
+  final int month;
+  final String label;
+  final String shortMonthName;
+  final int incomeRial;
+  final int expenseRial;
+  final int netRial;
+  final double? savingsRatePercent;
+  final int transactionCount;
+}
+
+/// Month-over-month expense comparison for a single category.
+class UiCategoryDelta {
+  const UiCategoryDelta({
+    required this.category,
+    required this.currentRial,
+    required this.previousRial,
+    required this.deltaRial,
+    required this.deltaPercent,
+  });
+
+  final UiCategory category;
+  final int currentRial;
+  final int previousRial;
+  final int deltaRial;
+  final double? deltaPercent;
+}
+
+/// Complete comparison analytics between two Jalali months (`monthA` vs `monthB`)
+/// along with deterministic offline Persian insights.
+class UiMonthComparison {
+  const UiMonthComparison({
+    required this.monthA,
+    required this.monthB,
+    required this.summaryA,
+    required this.summaryB,
+    required this.expenseDeltaRial,
+    required this.expenseDeltaPercent,
+    required this.incomeDeltaRial,
+    required this.incomeDeltaPercent,
+    required this.categoryDeltas,
+    required this.insights,
+  });
+
+  final JalaliDateFilter monthA;
+  final JalaliDateFilter monthB;
+  final UiMonthlySummary summaryA;
+  final UiMonthlySummary summaryB;
+  final int expenseDeltaRial;
+  final double? expenseDeltaPercent;
+  final int incomeDeltaRial;
+  final double? incomeDeltaPercent;
+  final List<UiCategoryDelta> categoryDeltas;
+  final List<String> insights;
 }
 
 /// Built-in Iranian personal finance categories + custom category icon/color

@@ -4,10 +4,19 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
+import 'package:siaheh/core/utils/persian_format.dart';
+import 'package:siaheh/domain/entities/home_widget_snapshot.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
+import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
+import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
+import 'package:siaheh/presentation/screens/monthly_comparison_screen.dart';
+import 'package:siaheh/presentation/screens/obligations_screen.dart';
 import 'package:siaheh/presentation/screens/tabs/bank_messages_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/home_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/senders_tab.dart';
@@ -39,8 +48,42 @@ class _DashboardScreenState extends State<DashboardScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<SecurityBloc>().add(const SecurityStarted());
+        _syncHomeWidget();
       }
     });
+  }
+
+  void _syncHomeWidget() {
+    if (!mounted) return;
+    final FinanceState financeState = context.read<FinanceBloc>().state;
+    final ThemeState themeState = context.read<ThemeBloc>().state;
+    final SecurityState securityState = context.read<SecurityBloc>().state;
+    final ObligationState obligationState = context.read<ObligationBloc>().state;
+
+    final FinanceMapper m = FinanceMapper.of(financeState);
+    final int totalBalance = m.accounts.fold(0, (s, a) => s + a.balanceRial);
+    final DateTime now = DateTime.now();
+    final int safeToSpend = obligationState.safeToSpendRial(totalBalance, now);
+
+    final String themeModeStr = switch (themeState.mode) {
+      ThemeMode.dark => 'dark',
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+    };
+
+    context.read<HomeWidgetBloc>().add(
+      HomeWidgetSyncRequested(
+        HomeWidgetSnapshot(
+          totalBalanceLabel: '${PersianFormat.toman(totalBalance)} تومان',
+          monthExpenseLabel: '${PersianFormat.toman(m.monthExpense)} تومان',
+          safeToSpendLabel:
+              'پول آزاد: ${safeToSpend < 0 ? '-' : ''}${PersianFormat.toman(safeToSpend.abs())} تومان',
+          monthLabel: m.currentJalaliMonthLabel,
+          themeMode: themeModeStr,
+          hideAmounts: securityState.privacyModeEnabled,
+        ),
+      ),
+    );
   }
 
   @override
@@ -112,21 +155,54 @@ class _DashboardScreenState extends State<DashboardScreen>
             absorbing: showLockOverlay,
             child: ExcludeSemantics(
               excluding: showLockOverlay,
-              child: BlocListener<SecurityBloc, SecurityState>(
-                listenWhen: (prev, curr) =>
-                    prev.feedbackVersion != curr.feedbackVersion &&
-                    curr.feedbackMessage != null &&
-                    !curr.isLocked,
-                listener: (context, state) {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text(state.feedbackMessage!),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                },
+              child: MultiBlocListener(
+                listeners: [
+                  BlocListener<SecurityBloc, SecurityState>(
+                    listenWhen: (prev, curr) =>
+                        prev.feedbackVersion != curr.feedbackVersion &&
+                        curr.feedbackMessage != null &&
+                        !curr.isLocked,
+                    listener: (context, state) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(state.feedbackMessage!),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                    },
+                  ),
+                  BlocListener<HomeWidgetBloc, HomeWidgetState>(
+                    listenWhen: (prev, curr) =>
+                        prev.feedbackVersion != curr.feedbackVersion &&
+                        curr.feedbackMessage != null,
+                    listener: (context, state) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(state.feedbackMessage!),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                    },
+                  ),
+                  BlocListener<FinanceBloc, FinanceState>(
+                    listener: (_, _) => _syncHomeWidget(),
+                  ),
+                  BlocListener<ThemeBloc, ThemeState>(
+                    listener: (_, _) => _syncHomeWidget(),
+                  ),
+                  BlocListener<SecurityBloc, SecurityState>(
+                    listenWhen: (prev, curr) =>
+                        prev.privacyModeEnabled != curr.privacyModeEnabled,
+                    listener: (_, _) => _syncHomeWidget(),
+                  ),
+                  BlocListener<ObligationBloc, ObligationState>(
+                    listener: (_, _) => _syncHomeWidget(),
+                  ),
+                ],
                 child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,
@@ -137,6 +213,14 @@ class _DashboardScreenState extends State<DashboardScreen>
               enabled: _index == 0,
               child: HomeTab(
                 onCategorySelected: _openCategoryTransactions,
+                onOpenObligations: () => _openSubPage(
+                  const ObligationsScreen(),
+                ),
+                onOpenComparison: () => _openSubPage(
+                  MonthlyComparisonScreen(
+                    onCategorySelected: _openCategoryTransactions,
+                  ),
+                ),
               ),
             ),
             TickerMode(
@@ -159,6 +243,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                           _openSubPage(const SendersTab(showBackButton: true)),
                       onOpenMessages: () => _openSubPage(
                         const BankMessagesTab(showBackButton: true),
+                      ),
+                      onOpenObligations: () => _openSubPage(
+                        const ObligationsScreen(),
+                      ),
+                      onOpenComparison: () => _openSubPage(
+                        MonthlyComparisonScreen(
+                          onCategorySelected: _openCategoryTransactions,
+                        ),
                       ),
                     )
                   : const SizedBox.shrink(),

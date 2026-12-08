@@ -12,6 +12,8 @@ import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
@@ -24,10 +26,14 @@ class SettingsTab extends StatelessWidget {
     super.key,
     required this.onOpenSenders,
     required this.onOpenMessages,
+    required this.onOpenObligations,
+    required this.onOpenComparison,
   });
 
   final VoidCallback onOpenSenders;
   final VoidCallback onOpenMessages;
+  final VoidCallback onOpenObligations;
+  final VoidCallback onOpenComparison;
 
   static const String _repoUrl = 'https://github.com/Lilfibonacci/siaheh';
 
@@ -42,6 +48,8 @@ class SettingsTab extends StatelessWidget {
     final FinanceState financeState = context.watch<FinanceBloc>().state;
     final FinanceMapper mapper = FinanceMapper.of(financeState);
     final int budgetCount = context.watch<BudgetBloc>().state.budgets.length;
+    final int unpaidObligationsCount =
+        context.watch<ObligationBloc>().state.unpaidObligations.length;
 
     final List<UiSender> senders = mapper.senders;
     final int enabledSenders = senders.where((s) => s.enabled).length;
@@ -245,6 +253,48 @@ class SettingsTab extends StatelessWidget {
                       color: AppColors.textMuted(brightness),
                     ),
                     onTap: () => showBudgetManageSheet(context),
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
+                    icon: Icons.event_repeat_rounded,
+                    title: 'اقساط و چک‌ها',
+                    subtitle: unpaidObligationsCount == 0
+                        ? 'ثبت سررسید قسط و چک با یادآور محلی'
+                        : PersianFormat.digits(
+                            '$unpaidObligationsCount تعهد باز ثبت‌شده',
+                          ),
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
+                    ),
+                    onTap: onOpenObligations,
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
+                    icon: Icons.compare_arrows_rounded,
+                    title: 'مقایسه و روند ماهانه',
+                    subtitle: 'مقایسه مخارج دو ماه و نمودار ۶ تا ۱۲ ماهه',
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
+                    ),
+                    onTap: onOpenComparison,
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
+                    icon: Icons.widgets_outlined,
+                    title: 'ویجت صفحه اصلی',
+                    subtitle: 'ثبت سریع هزینه بدون باز کردن برنامه',
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
+                    ),
+                    onTap: () => context.read<HomeWidgetBloc>().add(
+                      const HomeWidgetPinRequested(),
+                    ),
                   ),
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(

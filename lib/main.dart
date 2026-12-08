@@ -8,6 +8,8 @@ import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
@@ -44,6 +46,7 @@ class _MyAppState extends State<MyApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       sl<FinanceBloc>().add(const FinanceStarted());
       sl<BudgetBloc>().add(const BudgetStarted());
+      sl<ObligationBloc>().add(const ObligationStarted());
     });
   }
 
@@ -55,6 +58,8 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: sl<ThemeBloc>()),
         BlocProvider.value(value: sl<SecurityBloc>()),
         BlocProvider.value(value: sl<BudgetBloc>()),
+        BlocProvider.value(value: sl<ObligationBloc>()),
+        BlocProvider.value(value: sl<HomeWidgetBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp.router(

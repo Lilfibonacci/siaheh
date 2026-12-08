@@ -59,7 +59,12 @@
   - Create custom categories with custom icons/colors across every picker, edit transactions in a bounded Liquid Glass sheet, and learn merchant rules for future similar transactions.
 - **Automatic Internal Transfer Detection:** Pairs debits and credits across the user's own accounts (including Shaparak transfer fees) so internal transfers do not inflate monthly income or expense totals.
 - **Interactive Donut Chart & Unified Jalali Filtering:** Explore spending breakdowns across any Jalali month or year alongside bounded Liquid Glass filter sheets (Jalali periods, transaction type, bank/cash source, and category).
-- **Streamlined 3-Tab Liquid Glass UI:** Clean bottom navigation (**Home**, **Transactions**, **Settings**) with lag-free 3-way Theme selection (**System / Light / Dark**) and sub-pages for **Bank SMS Messages** and **SMS Senders** inside Settings.
+- **Installments, Cheques & Safe-to-Spend:**
+  - Record single or multi-month Jalali installment schedules (with automatic month-length clamping for Esfand) and cheques with payee and cheque numbers.
+  - Schedule 100% offline local reminders via Android `AlarmManager` (auto-rescheduled on reboot), auto-match payments against bank SMS transactions, and compute **Safe-to-Spend (`پول آزاد قابل خرج`)** plus daily allowance in the home balance card.
+- **Month-over-Month Comparison & 6/12-Month Trends:** Compare any two Jalali months side by side, explore 6- or 12-month income vs. expense `BarChart` trends, inspect per-category deltas with drill-down, and read deterministic offline insights.
+- **Android Home Screen Widget & Quick-Add Overlay:** Theme- and Privacy-Mode-synchronized Android `AppWidgetProvider` displaying balance, monthly expenses, and Safe-to-Spend, paired with a translucent Quick-Add cash expense overlay without opening the main app.
+- **Streamlined 3-Tab Liquid Glass UI:** Clean bottom navigation (**Home**, **Transactions**, **Settings**) with lag-free 3-way Theme selection (**System / Light / Dark**) and sub-pages for **Installments & Cheques**, **Monthly Comparison**, **Bank SMS Messages**, and **SMS Senders** inside Settings.
 
 ---
 
@@ -83,24 +88,24 @@ The project strictly enforces **Clean Architecture** boundaries across every lay
 lib/
 ├── core/            # Dependency injection (di), failures (error), routing (router), themes, and shared utilities
 ├── domain/          # Pure Dart with zero Flutter or Data dependencies:
-│   ├── entities/    # Immutable domain entities (transactions, bank SMS, senders, budgets, Jalali filter, categories)
-│   ├── repositories/# Abstract repository contracts (SMS, Budget, Security, Theme)
-│   └── usecases/    # Base UseCase contracts (usecase.dart) + finance, budget, security & theme use cases
+│   ├── entities/    # Immutable domain entities (transactions, bank SMS, senders, budgets, obligations, widget snapshot, Jalali filter, categories)
+│   ├── repositories/# Abstract repository contracts (SMS, Budget, Obligation, HomeWidget, Security, Theme)
+│   └── usecases/    # Base UseCase contracts (usecase.dart) + finance, budget, obligation, widget, security & theme use cases
 ├── data/            # Data layer:
-│   ├── datasources/ # Local (Hive), Android SMS inbox, and local biometric datasource interfaces & impls
+│   ├── datasources/ # Local (Hive), Android SMS inbox, reminder scheduler, home widget bridge & biometric datasource interfaces & impls
 │   ├── dtos/        # Persistence & platform Data Transfer Objects
 │   ├── mappers/     # DTO <-> Entity mappers
 │   ├── parsers/     # SMS normalization, bank detection, generic/specific parsers, OTP correlation
 │   └── repositories/# Repository implementations
 └── presentation/    # Presentation layer:
-    ├── bloc/        # Standard event-driven BLoCs (FinanceBloc, BudgetBloc, SecurityBloc, ThemeBloc) & UI mappers
-    ├── screens/     # Core 3-tab dashboard (Home, Transactions, Settings) + Senders & Bank Messages sub-pages
+    ├── bloc/        # Standard event-driven BLoCs (FinanceBloc, BudgetBloc, ObligationBloc, HomeWidgetBloc, SecurityBloc, ThemeBloc)
+    ├── screens/     # Core 3-tab dashboard (Home, Transactions, Settings) + Obligations, Comparison, Senders & Messages sub-pages
     └── widgets/     # Reusable Liquid Glass widgets, charts & bounded bottom sheets
 ```
 
 - **Flutter & Dart** (`sdk: ^3.13.5`)
 - **State Management:** `flutter_bloc` (standard `Bloc<Event, State>`) + `equatable`
-- **Local Storage:** `hive_ce` / `hive_ce_flutter` (`transactions`, `bank_messages`, `senders`, `custom_categories`, `category_rules`, `category_budgets`, `sync_meta`)
+- **Local Storage:** `hive_ce` / `hive_ce_flutter` (`transactions`, `bank_messages`, `senders`, `custom_categories`, `category_rules`, `category_budgets`, `financial_obligations`, `sync_meta`)
 - **Local Security:** `local_auth` (biometric & device credentials)
 - **UI & Charts:** `liquid_glass_widgets`, `fl_chart`, `lottie`
 - **Calendar, Routing & DI:** `shamsi_date`, `go_router`, `get_it`

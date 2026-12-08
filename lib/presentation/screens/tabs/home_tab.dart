@@ -6,26 +6,34 @@ import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
-import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
-import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
+import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
+import 'package:siaheh/presentation/widgets/add_obligation_sheet.dart';
 import 'package:siaheh/presentation/widgets/balance_header_card.dart';
 import 'package:siaheh/presentation/widgets/budget_bar_chart_card.dart';
 import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
 import 'package:siaheh/presentation/widgets/expense_donut.dart';
 import 'package:siaheh/presentation/widgets/jalali_period_picker.dart';
+import 'package:siaheh/presentation/widgets/monthly_comparison_preview_card.dart';
 import 'package:siaheh/presentation/widgets/section_header.dart';
+import 'package:siaheh/presentation/widgets/upcoming_obligations_card.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({
     super.key,
     required this.onCategorySelected,
+    required this.onOpenObligations,
+    required this.onOpenComparison,
   });
 
   final void Function(String? categoryName, JalaliDateFilter monthFilter)
       onCategorySelected;
+  final VoidCallback onOpenObligations;
+  final VoidCallback onOpenComparison;
 
   @override
   State<HomeTab> createState() => _HomeTabState();
@@ -69,7 +77,17 @@ class _HomeTabState extends State<HomeTab> {
       budgetState.budgets,
       _selectedMonth,
     );
+    final ObligationState obligationState = context.watch<ObligationBloc>().state;
+    final DateTime now = DateTime.now();
+    final int upcomingObligationsRial =
+        obligationState.unpaidThroughCurrentJalaliMonthRial(now);
+    final int remainingDaysInMonth =
+        ObligationState.remainingJalaliDaysInMonth(now);
     final int total = accounts.fold(0, (s, a) => s + a.balanceRial);
+    final UiMonthComparison monthComparison = m.compareMonths(
+      JalaliDateFilter.thisMonth(now),
+      JalaliDateFilter.lastMonth(now),
+    );
 
     final bool hideAmounts = context.select<SecurityBloc, bool>(
       (b) => b.state.privacyModeEnabled,
@@ -146,6 +164,8 @@ class _HomeTabState extends State<HomeTab> {
               totalRial: total,
               incomeRial: m.monthIncome,
               expenseRial: m.monthExpense,
+              upcomingObligationsRial: upcomingObligationsRial,
+              remainingDaysInMonth: remainingDaysInMonth,
               hidden: hideAmounts,
               onToggleHidden: () => context.read<SecurityBloc>().add(
                 const SecurityPrivacyModeToggled(),
@@ -200,7 +220,19 @@ class _HomeTabState extends State<HomeTab> {
                 onCategoryTap: (category) =>
                     widget.onCategorySelected(category, _selectedMonth),
               ),
+              const SizedBox(height: 12),
+              MonthlyComparisonPreviewCard(
+                comparison: monthComparison,
+                hideAmounts: hideAmounts,
+                onOpenComparison: widget.onOpenComparison,
+              ),
             ],
+            const SectionHeader(title: 'اقساط و چک‌ها'),
+            UpcomingObligationsCard(
+              hideAmounts: hideAmounts,
+              onAddTap: () => showAddObligationSheet(context),
+              onSeeAllTap: widget.onOpenObligations,
+            ),
             const SectionHeader(title: 'بودجه ماهانه'),
             BudgetBarChartCard(
               selectedMonth: _selectedMonth,

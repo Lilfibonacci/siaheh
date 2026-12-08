@@ -13,6 +13,8 @@ class BalanceHeaderCard extends StatefulWidget {
     required this.totalRial,
     required this.incomeRial,
     required this.expenseRial,
+    this.upcomingObligationsRial = 0,
+    this.remainingDaysInMonth = 1,
     this.hidden,
     this.onToggleHidden,
   });
@@ -20,6 +22,8 @@ class BalanceHeaderCard extends StatefulWidget {
   final int totalRial;
   final int incomeRial;
   final int expenseRial;
+  final int upcomingObligationsRial;
+  final int remainingDaysInMonth;
   final bool? hidden;
   final VoidCallback? onToggleHidden;
 
@@ -176,6 +180,16 @@ class _BalanceHeaderCardState extends State<BalanceHeaderCard> {
                     ),
                   ],
                 ),
+                if (widget.upcomingObligationsRial > 0) ...[
+                  const SizedBox(height: 12),
+                  _SafeToSpendStrip(
+                    totalRial: widget.totalRial,
+                    obligationsRial: widget.upcomingObligationsRial,
+                    remainingDays: widget.remainingDaysInMonth,
+                    hidden: _isHidden,
+                    isDark: dark,
+                  ),
+                ],
               ],
             ),
           ),
@@ -250,6 +264,99 @@ class _MiniStat extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SafeToSpendStrip extends StatelessWidget {
+  const _SafeToSpendStrip({
+    required this.totalRial,
+    required this.obligationsRial,
+    required this.remainingDays,
+    required this.hidden,
+    required this.isDark,
+  });
+
+  final int totalRial;
+  final int obligationsRial;
+  final int remainingDays;
+  final bool hidden;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final int safeRial = totalRial - obligationsRial;
+    final int days = remainingDays <= 0 ? 1 : remainingDays;
+    final int dailyRial = safeRial > 0 ? safeRial ~/ days : 0;
+    final bool deficit = safeRial < 0;
+    final Color statusColor = deficit
+        ? (isDark ? AppColors.crimsonDark : AppColors.crimsonLight)
+        : (isDark ? AppColors.lime : AppColors.obsidian);
+
+    return SiahehGlassCard(
+      radius: 14,
+      tintColor: deficit ? statusColor : AppColors.lime,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Row(
+        children: [
+          Icon(
+            deficit
+                ? Icons.warning_amber_rounded
+                : Icons.verified_user_outlined,
+            size: 18,
+            color: statusColor,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'پول آزاد قابل خرج',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppColors.textSecondary(theme.brightness),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hidden
+                      ? '•••• تومان'
+                      : '${deficit ? '\u200E-' : ''}${PersianFormat.toman(safeRial.abs())} تومان',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: statusColor,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppFonts.tabularNumbers,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                PersianFormat.digits('$days روز تا پایان ماه'),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textMuted(theme.brightness),
+                  fontFeatures: AppFonts.tabularNumbers,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                hidden
+                    ? 'سقف روزانه: ••••'
+                    : 'سقف روزانه: ${PersianFormat.toman(dailyRial)} ت',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                  fontFeatures: AppFonts.tabularNumbers,
+                ),
+              ),
+            ],
           ),
         ],
       ),

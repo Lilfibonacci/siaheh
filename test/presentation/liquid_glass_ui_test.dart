@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:shamsi_date/shamsi_date.dart';
 import 'package:siaheh/core/error/failure.dart';
 import 'package:siaheh/core/theme/app_theme.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
@@ -15,6 +16,8 @@ import 'package:siaheh/domain/entities/category_budget.dart';
 import 'package:siaheh/domain/entities/category_ids.dart';
 import 'package:siaheh/domain/entities/category_rule.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
+import 'package:siaheh/domain/entities/financial_obligation.dart';
+import 'package:siaheh/domain/entities/jalali_date_filter.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
@@ -28,11 +31,17 @@ import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
+import 'package:siaheh/presentation/screens/monthly_comparison_screen.dart';
+import 'package:siaheh/presentation/screens/obligations_screen.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
 import 'package:siaheh/presentation/widgets/app_lock_overlay.dart';
+import 'package:siaheh/presentation/widgets/monthly_comparison_preview_card.dart';
+import 'package:siaheh/presentation/widgets/upcoming_obligations_card.dart';
 import 'package:siaheh/presentation/widgets/balance_header_card.dart';
 import 'package:siaheh/presentation/widgets/budget_bar_chart_card.dart';
 import 'package:siaheh/presentation/widgets/expense_donut.dart';
@@ -192,10 +201,14 @@ Widget _buildHarness(
   ThemeBloc? themeBloc,
   SecurityBloc? securityBloc,
   BudgetBloc? budgetBloc,
+  ObligationBloc? obligationBloc,
+  HomeWidgetBloc? homeWidgetBloc,
 }) {
   final effectiveThemeBloc = themeBloc ?? ThemeBloc(initialMode: mode);
   final effectiveSecurityBloc = securityBloc ?? SecurityBloc();
   final effectiveBudgetBloc = budgetBloc ?? BudgetBloc();
+  final effectiveObligationBloc = obligationBloc ?? ObligationBloc();
+  final effectiveHomeWidgetBloc = homeWidgetBloc ?? HomeWidgetBloc();
   return LiquidGlassWidgets.wrap(
     brightnessResolver: Theme.maybeBrightnessOf,
     theme: SiahehGlass.themeData,
@@ -205,6 +218,8 @@ Widget _buildHarness(
         BlocProvider.value(value: effectiveThemeBloc),
         BlocProvider.value(value: effectiveSecurityBloc),
         BlocProvider.value(value: effectiveBudgetBloc),
+        BlocProvider.value(value: effectiveObligationBloc),
+        BlocProvider.value(value: effectiveHomeWidgetBloc),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp(
@@ -726,4 +741,213 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AccountCard), findsOneWidget);
   });
+
+  testWidgets(
+    'Phase 1: Safe-to-Spend strip in BalanceHeaderCard respects obligations and privacy mode',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final DateTime now = DateTime.now();
+      final repo = _TestSmsRepository();
+      final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      final secRepo = _FakeTestSecurityRepository();
+      final securityBloc = SecurityBloc(
+        getAppLockEnabled: GetAppLockEnabledUseCase(secRepo),
+        setAppLockEnabled: SetAppLockEnabledUseCase(secRepo),
+        getPrivacyModeEnabled: GetPrivacyModeEnabledUseCase(secRepo),
+        setPrivacyModeEnabled: SetPrivacyModeEnabledUseCase(secRepo),
+        canAuthenticate: CanAuthenticateUseCase(secRepo),
+        authenticateUser: AuthenticateUserUseCase(secRepo),
+      );
+      final obligationBloc = ObligationBloc(
+        initialObligations: [
+          FinancialObligation(
+            id: 'ui-ob-1',
+            title: 'قسط آزمایشی',
+            kind: ObligationKind.installment,
+            amountRial: 30000000,
+            dueDate: now,
+            createdAt: now,
+          ),
+        ],
+      );
+      addTearDown(() async {
+        await bloc.close();
+        await securityBloc.close();
+        await obligationBloc.close();
+        repo.dispose();
+      });
+
+      await tester.pumpWidget(
+        _buildHarness(
+          bloc,
+          ThemeMode.dark,
+          securityBloc: securityBloc,
+          obligationBloc: obligationBloc,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('پول آزاد قابل خرج'), findsOneWidget);
+      expect(find.textContaining('سقف روزانه'), findsOneWidget);
+
+      // Toggle Privacy Mode ON -> Safe-to-Spend & header amounts mask cleanly.
+      securityBloc.add(const SecurityPrivacyModeToggled());
+      await tester.pumpAndSettle();
+      expect(find.text('•••• تومان'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'Phase 1: UpcomingObligationsCard opens ObligationsScreen and AddObligationSheet creates installment',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final repo = _TestSmsRepository();
+      final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      final obligationBloc = ObligationBloc();
+      addTearDown(() async {
+        await bloc.close();
+        await obligationBloc.close();
+        repo.dispose();
+      });
+
+      await tester.pumpWidget(
+        _buildHarness(bloc, ThemeMode.dark, obligationBloc: obligationBloc),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byType(UpcomingObligationsCard),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      // Empty state CTA on UpcomingObligationsCard opens AddObligationSheet.
+      await tester.tap(find.widgetWithText(SiahehGlassPillButton, 'ثبت'));
+      await tester.pumpAndSettle();
+      expect(find.text('ثبت قسط یا سررسید چک'), findsOneWidget);
+
+      final fields = find.byType(EditableText);
+      await tester.enterText(fields.at(0), 'قسط لپ‌تاپ');
+      await tester.enterText(fields.at(1), '۲٬۵۰۰٬۰۰۰');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('ذخیره تعهد'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ثبت قسط یا سررسید چک'), findsNothing);
+      expect(obligationBloc.state.obligations, hasLength(1));
+      expect(find.text('قسط لپ‌تاپ'), findsOneWidget);
+
+      // Tap 'همه' to open ObligationsScreen and verify item renders without overflow.
+      await tester.tap(find.widgetWithText(SiahehGlassPillButton, 'همه'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ObligationsScreen), findsOneWidget);
+      expect(find.text('اقساط و چک‌ها'), findsOneWidget);
+      expect(find.text('قسط لپ‌تاپ'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Phase 2: MonthlyComparisonPreviewCard opens MonthlyComparisonScreen with 6/12-month toggle & category deltas',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final Jalali cur = Jalali.now();
+      final JalaliDateFilter prev = JalaliDateFilter.month(
+        year: cur.year,
+        month: cur.month,
+      ).previousMonth();
+
+      final repo = _TestSmsRepository();
+      await repo.updateTransaction(
+        BankTransaction(
+          id: 'prev-food',
+          bankKey: 'melli',
+          accountNumber: '1234',
+          senderNumber: 'BANK',
+          amountRial: 15000000,
+          type: TransactionType.expense,
+          occurredAt: Jalali(prev.year!, prev.month!, 5).toDateTime(),
+          rawBody: 'خرید ماه قبل',
+          categoryId: CategoryIds.food,
+        ),
+      );
+      final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      addTearDown(() async {
+        await bloc.close();
+        repo.dispose();
+      });
+
+      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byType(MonthlyComparisonPreviewCard),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MonthlyComparisonPreviewCard),
+          matching: find.byType(SiahehGlassPillButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MonthlyComparisonScreen), findsOneWidget);
+      expect(find.text('۶ ماهه'), findsOneWidget);
+      expect(find.text('۱۲ ماهه'), findsOneWidget);
+
+      await tester.tap(find.text('۱۲ ماهه'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('تغییرات بر اساس دسته'),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('تغییرات بر اساس دسته'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Phase 4: SettingsTab shows Pro rows (Obligations, Comparison, Home Widget) alongside SMS settings',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final repo = _TestSmsRepository();
+      final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      addTearDown(() async {
+        await bloc.close();
+        repo.dispose();
+      });
+
+      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('اقساط و چک‌ها'), findsOneWidget);
+      expect(find.text('مقایسه و روند ماهانه'), findsOneWidget);
+      expect(find.text('ویجت صفحه اصلی'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('منابع پیامک بانکی'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('منابع پیامک بانکی'), findsOneWidget);
+      expect(find.text('پیامک‌های بانکی'), findsOneWidget);
+    },
+  );
 }

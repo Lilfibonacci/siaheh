@@ -15,6 +15,8 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val SMS_READER_CHANNEL = "com.example.siaheh/sms_reader"
+        private const val REMINDERS_CHANNEL = "com.example.siaheh/reminders"
+        private const val HOME_WIDGET_CHANNEL = "com.example.siaheh/home_widget"
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -25,6 +27,96 @@ class MainActivity : FlutterFragmentActivity() {
 
         if (smsExecutor == null || smsExecutor!!.isShutdown) {
             smsExecutor = Executors.newSingleThreadExecutor()
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            REMINDERS_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "syncReminders" -> {
+                    val reminders = call.argument<List<Map<String, Any?>>>("reminders")
+                        ?: emptyList()
+                    ObligationReminderScheduler.syncReminders(applicationContext, reminders)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            HOME_WIDGET_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            val prefs = applicationContext.getSharedPreferences(
+                SiahehHomeWidgetProvider.PREFS_NAME,
+                MODE_PRIVATE,
+            )
+            when (call.method) {
+                "updateWidget" -> {
+                    prefs.edit()
+                        .putString(
+                            SiahehHomeWidgetProvider.KEY_BALANCE,
+                            call.argument<String>("totalBalanceLabel") ?: "۰ تومان",
+                        )
+                        .putString(
+                            SiahehHomeWidgetProvider.KEY_MONTH_EXPENSE,
+                            call.argument<String>("monthExpenseLabel") ?: "۰ تومان",
+                        )
+                        .putString(
+                            SiahehHomeWidgetProvider.KEY_SAFE_TO_SPEND,
+                            call.argument<String>("safeToSpendLabel") ?: "",
+                        )
+                        .putString(
+                            SiahehHomeWidgetProvider.KEY_MONTH_LABEL,
+                            call.argument<String>("monthLabel") ?: "",
+                        )
+                        .putString(
+                            SiahehHomeWidgetProvider.KEY_THEME_MODE,
+                            call.argument<String>("themeMode") ?: "system",
+                        )
+                        .putBoolean(
+                            SiahehHomeWidgetProvider.KEY_HIDE_AMOUNTS,
+                            call.argument<Boolean>("hideAmounts") ?: false,
+                        )
+                        .apply()
+                    SiahehHomeWidgetProvider.updateAllWidgets(applicationContext)
+                    result.success(null)
+                }
+                "consumePendingQuickExpenses" -> {
+                    val raw = prefs.getString(
+                        SiahehHomeWidgetProvider.KEY_PENDING_QUICK_EXPENSES,
+                        "[]",
+                    ) ?: "[]"
+                    val list = ArrayList<HashMap<String, Any?>>()
+                    try {
+                        val array = org.json.JSONArray(raw)
+                        for (i in 0 until array.length()) {
+                            val obj = array.optJSONObject(i) ?: continue
+                            list.add(
+                                hashMapOf(
+                                    "id" to obj.optString("id"),
+                                    "amountRial" to obj.optLong("amountRial", 0L),
+                                    "title" to obj.optString("title"),
+                                    "categoryId" to obj.optString("categoryId"),
+                                    "occurredAtMs" to obj.optLong("occurredAtMs", 0L),
+                                ),
+                            )
+                        }
+                    } catch (_: Throwable) {
+                    }
+                    prefs.edit()
+                        .remove(SiahehHomeWidgetProvider.KEY_PENDING_QUICK_EXPENSES)
+                        .apply()
+                    result.success(list)
+                }
+                "requestPinWidget" -> {
+                    result.success(
+                        SiahehHomeWidgetProvider.requestPinWidget(applicationContext),
+                    )
+                }
+                else -> result.notImplemented()
+            }
         }
 
         MethodChannel(

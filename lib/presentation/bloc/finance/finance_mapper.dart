@@ -418,6 +418,173 @@ class FinanceMapper {
     }).toList(growable: false);
   }();
 
+  /// Computes income, expense, net cashflow, and savings rate for a single
+  /// Jalali `(year, month)`.
+  UiMonthlySummary monthlySummary(int year, int month) {
+    final filter = JalaliDateFilter.month(year: year, month: month);
+    final txs = transactionsInFilter(filter);
+    var income = 0;
+    var expense = 0;
+    for (final t in txs) {
+      if (t.type == TransactionType.income) {
+        income += t.amountRial;
+      } else if (t.type == TransactionType.expense) {
+        expense += t.amountRial;
+      }
+    }
+    final int net = income - expense;
+    final double? savingsRate = income > 0 ? ((net * 100.0) / income) : null;
+
+    return UiMonthlySummary(
+      year: year,
+      month: month,
+      label: filter.label,
+      shortMonthName: JalaliDateFilter.persianMonthNames[month - 1],
+      incomeRial: income,
+      expenseRial: expense,
+      netRial: net,
+      savingsRatePercent: savingsRate,
+      transactionCount: txs.length,
+    );
+  }
+
+  /// Chronological list of monthly income/expense summaries ending at the
+  /// current Jalali month (covering [months] months, default 6).
+  List<UiMonthlySummary> monthlyTrend({int months = 6}) {
+    final int count = months.clamp(1, 24);
+    final List<UiMonthlySummary> list = <UiMonthlySummary>[];
+    var cursor = JalaliDateFilter.thisMonth(_now);
+    for (var i = 0; i < count; i++) {
+      list.add(monthlySummary(cursor.year!, cursor.month!));
+      cursor = cursor.previousMonth();
+    }
+    return List<UiMonthlySummary>.unmodifiable(list.reversed);
+  }
+
+  static double? _percentChange(int current, int previous) {
+    if (previous <= 0) return null;
+    return ((current - previous) * 100.0) / previous;
+  }
+
+  /// Compares primary month [monthA] against reference month [monthB],
+  /// returning overall deltas, sorted per-category changes, and concise
+  /// deterministic Persian insights generated purely offline.
+  UiMonthComparison compareMonths(
+    JalaliDateFilter monthA,
+    JalaliDateFilter monthB,
+  ) {
+    final JalaliDateFilter effA = monthA.kind == JalaliFilterKind.month
+        ? monthA
+        : JalaliDateFilter.thisMonth(_now);
+    final JalaliDateFilter effB = monthB.kind == JalaliFilterKind.month
+        ? monthB
+        : JalaliDateFilter.lastMonth(_now);
+
+    final summaryA = monthlySummary(effA.year!, effA.month!);
+    final summaryB = monthlySummary(effB.year!, effB.month!);
+
+    final Map<UiCategory, int> mapA = {
+      for (final s in expenseBreakdown(effA)) s.category: s.amountRial,
+    };
+    final Map<UiCategory, int> mapB = {
+      for (final s in expenseBreakdown(effB)) s.category: s.amountRial,
+    };
+
+    final Set<UiCategory> categories = {...mapA.keys, ...mapB.keys};
+    final List<UiCategoryDelta> deltas = [
+      for (final cat in categories)
+        UiCategoryDelta(
+          category: cat,
+          currentRial: mapA[cat] ?? 0,
+          previousRial: mapB[cat] ?? 0,
+          deltaRial: (mapA[cat] ?? 0) - (mapB[cat] ?? 0),
+          deltaPercent: _percentChange(mapA[cat] ?? 0, mapB[cat] ?? 0),
+        ),
+    ]..sort(
+      (a, b) => b.deltaRial.abs().compareTo(a.deltaRial.abs()),
+    );
+
+    final int expenseDelta = summaryA.expenseRial - summaryB.expenseRial;
+    final double? expensePct = _percentChange(
+      summaryA.expenseRial,
+      summaryB.expenseRial,
+    );
+    final int incomeDelta = summaryA.incomeRial - summaryB.incomeRial;
+    final double? incomePct = _percentChange(
+      summaryA.incomeRial,
+      summaryB.incomeRial,
+    );
+
+    final List<String> insights = <String>[];
+    if (expensePct != null) {
+      final int roundedPct = expensePct.abs().round();
+      if (expenseDelta > 0) {
+        insights.add(
+          PersianFormat.digits(
+            'مخارج ${effA.compactLabel(_now)} نسبت به ${effB.compactLabel(_now)} $roundedPct٪ افزایش داشته است (${PersianFormat.toman(expenseDelta)} ت بیشتر)',
+          ),
+        );
+      } else if (expenseDelta < 0) {
+        insights.add(
+          PersianFormat.digits(
+            'مخارج ${effA.compactLabel(_now)} نسبت به ${effB.compactLabel(_now)} $roundedPct٪ کاهش یافته است (${PersianFormat.toman(expenseDelta.abs())} ت صرفه‌جویی)',
+          ),
+        );
+      } else {
+        insights.add(
+          'مخارج ${effA.compactLabel(_now)} دقیقاً برابر با ${effB.compactLabel(_now)} است',
+        );
+      }
+    } else if (summaryA.expenseRial > 0 && summaryB.expenseRial == 0) {
+      insights.add(
+        'در ${effB.compactLabel(_now)} هزینه‌ای برای مقایسه ثبت نشده است',
+      );
+    }
+
+    if (deltas.isNotEmpty) {
+      final top = deltas.first;
+      if (top.deltaRial > 0) {
+        insights.add(
+          'بیشترین رشد هزینه در «${top.category.name}» با ${PersianFormat.toman(top.deltaRial)} تومان افزایش',
+        );
+      } else if (top.deltaRial < 0) {
+        insights.add(
+          'بیشترین کاهش هزینه در «${top.category.name}» با ${PersianFormat.toman(top.deltaRial.abs())} تومان صرفه‌جویی',
+        );
+      }
+    }
+
+    if (summaryA.savingsRatePercent != null) {
+      final int rate = summaryA.savingsRatePercent!.round();
+      if (rate >= 0) {
+        insights.add(
+          PersianFormat.digits(
+            'نرخ پس‌انداز در ${effA.compactLabel(_now)}: $rate٪ از درآمد ماهانه',
+          ),
+        );
+      } else {
+        insights.add(
+          PersianFormat.digits(
+            'در ${effA.compactLabel(_now)} مخارج ${rate.abs()}٪ بیشتر از درآمد ماه بوده است',
+          ),
+        );
+      }
+    }
+
+    return UiMonthComparison(
+      monthA: effA,
+      monthB: effB,
+      summaryA: summaryA,
+      summaryB: summaryB,
+      expenseDeltaRial: expenseDelta,
+      expenseDeltaPercent: expensePct,
+      incomeDeltaRial: incomeDelta,
+      incomeDeltaPercent: incomePct,
+      categoryDeltas: List<UiCategoryDelta>.unmodifiable(deltas),
+      insights: List<String>.unmodifiable(insights),
+    );
+  }
+
   (String dateLabel, String timeLabel) _formatDateTime(DateTime dt) {
     final txDay = DateTime(dt.year, dt.month, dt.day);
     final diff = _dayStart.difference(txDay).inDays;

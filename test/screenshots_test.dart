@@ -16,6 +16,7 @@ import 'package:siaheh/domain/entities/category_budget.dart';
 import 'package:siaheh/domain/entities/category_ids.dart';
 import 'package:siaheh/domain/entities/category_rule.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
+import 'package:siaheh/domain/entities/financial_obligation.dart';
 import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
@@ -29,6 +30,8 @@ import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dar
 import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
@@ -422,12 +425,43 @@ void main() {
             ),
           ],
         );
+        final obligationBloc = ObligationBloc(
+          initialObligations: [
+            FinancialObligation(
+              id: 'ob-1',
+              groupId: 'grp-1',
+              title: 'قسط مسکن',
+              kind: ObligationKind.installment,
+              amountRial: 45000000,
+              dueDate: now.add(const Duration(days: 2)),
+              reminderDaysBefore: 2,
+              installmentNumber: 4,
+              totalInstallments: 12,
+              createdAt: now.subtract(const Duration(days: 90)),
+            ),
+            FinancialObligation(
+              id: 'ob-2',
+              groupId: 'grp-2',
+              title: 'چک بیمه خودرو',
+              kind: ObligationKind.cheque,
+              amountRial: 28000000,
+              dueDate: now.add(const Duration(days: 6)),
+              reminderDaysBefore: 3,
+              chequeNumber: '۴۸۲۱۹۰',
+              payee: 'بیمه ایران',
+              createdAt: now.subtract(const Duration(days: 10)),
+            ),
+          ],
+        );
+        final homeWidgetBloc = HomeWidgetBloc();
 
         addTearDown(() async {
           await financeBloc.close();
           await themeBloc.close();
           await securityBloc.close();
           await budgetBloc.close();
+          await obligationBloc.close();
+          await homeWidgetBloc.close();
           smsRepo.dispose();
         });
 
@@ -442,6 +476,8 @@ void main() {
                 BlocProvider.value(value: themeBloc),
                 BlocProvider.value(value: securityBloc),
                 BlocProvider.value(value: budgetBloc),
+                BlocProvider.value(value: obligationBloc),
+                BlocProvider.value(value: homeWidgetBloc),
               ],
               child: BlocBuilder<ThemeBloc, ThemeState>(
                 builder: (context, themeState) {

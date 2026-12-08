@@ -4,6 +4,12 @@ import 'package:siaheh/data/datasources/biometric_data_source.dart';
 import 'package:siaheh/data/datasources/biometric_data_source_impl.dart';
 import 'package:siaheh/data/datasources/budget_local_data_source.dart';
 import 'package:siaheh/data/datasources/budget_local_data_source_impl.dart';
+import 'package:siaheh/data/datasources/home_widget_data_source.dart';
+import 'package:siaheh/data/datasources/home_widget_data_source_impl.dart';
+import 'package:siaheh/data/datasources/obligation_local_data_source.dart';
+import 'package:siaheh/data/datasources/obligation_local_data_source_impl.dart';
+import 'package:siaheh/data/datasources/reminder_data_source.dart';
+import 'package:siaheh/data/datasources/reminder_data_source_impl.dart';
 import 'package:siaheh/data/datasources/security_local_data_source.dart';
 import 'package:siaheh/data/datasources/security_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/sms_inbox_data_source.dart';
@@ -18,10 +24,14 @@ import 'package:siaheh/data/parsers/generic_sms_parser.dart';
 import 'package:siaheh/data/parsers/internal_transfer_detector.dart';
 import 'package:siaheh/data/parsers/sms_parser_pipeline.dart';
 import 'package:siaheh/data/repositories/budget_repository_impl.dart';
+import 'package:siaheh/data/repositories/home_widget_repository_impl.dart';
+import 'package:siaheh/data/repositories/obligation_repository_impl.dart';
 import 'package:siaheh/data/repositories/security_repository_impl.dart';
 import 'package:siaheh/data/repositories/sms_repository_impl.dart';
 import 'package:siaheh/data/repositories/theme_repository_impl.dart';
 import 'package:siaheh/domain/repositories/budget_repository.dart';
+import 'package:siaheh/domain/repositories/home_widget_repository.dart';
+import 'package:siaheh/domain/repositories/obligation_repository.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/repositories/sms_repository.dart';
 import 'package:siaheh/domain/repositories/theme_repository.dart';
@@ -44,6 +54,11 @@ import 'package:siaheh/domain/usecases/finance/save_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/sync_inbox_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/update_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/watch_incoming_messages_usecase.dart';
+import 'package:siaheh/domain/usecases/obligation/delete_obligation_group_usecase.dart';
+import 'package:siaheh/domain/usecases/obligation/delete_obligation_usecase.dart';
+import 'package:siaheh/domain/usecases/obligation/get_obligations_usecase.dart';
+import 'package:siaheh/domain/usecases/obligation/save_obligations_usecase.dart';
+import 'package:siaheh/domain/usecases/obligation/sync_obligation_reminders_usecase.dart';
 import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
 import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
 import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
@@ -52,8 +67,13 @@ import 'package:siaheh/domain/usecases/security/set_app_lock_enabled_usecase.dar
 import 'package:siaheh/domain/usecases/security/set_privacy_mode_enabled_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/get_theme_preference_usecase.dart';
 import 'package:siaheh/domain/usecases/theme/set_theme_preference_usecase.dart';
+import 'package:siaheh/domain/usecases/widget/consume_quick_expenses_usecase.dart';
+import 'package:siaheh/domain/usecases/widget/request_pin_home_widget_usecase.dart';
+import 'package:siaheh/domain/usecases/widget/sync_home_widget_usecase.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
+import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
+import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
@@ -81,14 +101,18 @@ Future<void> _initDataSources() async {
   final themeLocalDataSource = ThemeLocalDataSourceImpl(syncMetaBox);
   final securityLocalDataSource = SecurityLocalDataSourceImpl(syncMetaBox);
   final budgetLocalDataSource = await BudgetLocalDataSourceImpl.open();
+  final obligationLocalDataSource = await ObligationLocalDataSourceImpl.open();
 
   sl
     ..registerSingleton<SmsLocalDataSource>(smsLocalDataSource)
     ..registerSingleton<ThemeLocalDataSource>(themeLocalDataSource)
     ..registerSingleton<SecurityLocalDataSource>(securityLocalDataSource)
     ..registerSingleton<BudgetLocalDataSource>(budgetLocalDataSource)
+    ..registerSingleton<ObligationLocalDataSource>(obligationLocalDataSource)
     ..registerLazySingleton<SmsInboxDataSource>(SmsInboxDataSourceImpl.new)
-    ..registerLazySingleton<BiometricDataSource>(BiometricDataSourceImpl.new);
+    ..registerLazySingleton<BiometricDataSource>(BiometricDataSourceImpl.new)
+    ..registerLazySingleton<ReminderDataSource>(ReminderDataSourceImpl.new)
+    ..registerLazySingleton<HomeWidgetDataSource>(HomeWidgetDataSourceImpl.new);
 }
 
 void _initParsers() {
@@ -119,6 +143,12 @@ void _initRepositories() {
     )
     ..registerLazySingleton<BudgetRepository>(
       () => BudgetRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<ObligationRepository>(
+      () => ObligationRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton<HomeWidgetRepository>(
+      () => HomeWidgetRepositoryImpl(sl()),
     );
 }
 
@@ -150,7 +180,15 @@ void _initUseCases() {
     ..registerLazySingleton(() => AuthenticateUserUseCase(sl()))
     ..registerLazySingleton(() => GetBudgetsUseCase(sl()))
     ..registerLazySingleton(() => SaveBudgetUseCase(sl()))
-    ..registerLazySingleton(() => DeleteBudgetUseCase(sl()));
+    ..registerLazySingleton(() => DeleteBudgetUseCase(sl()))
+    ..registerLazySingleton(() => GetObligationsUseCase(sl()))
+    ..registerLazySingleton(() => SaveObligationsUseCase(sl()))
+    ..registerLazySingleton(() => DeleteObligationUseCase(sl()))
+    ..registerLazySingleton(() => DeleteObligationGroupUseCase(sl()))
+    ..registerLazySingleton(() => SyncObligationRemindersUseCase(sl()))
+    ..registerLazySingleton(() => SyncHomeWidgetUseCase(sl()))
+    ..registerLazySingleton(() => ConsumeQuickExpensesUseCase(sl()))
+    ..registerLazySingleton(() => RequestPinHomeWidgetUseCase(sl()));
 }
 
 void _initBlocs() {
@@ -173,6 +211,7 @@ void _initBlocs() {
         watchIncomingMessages: sl(),
         hasSmsPermission: sl(),
         requestSmsPermission: sl(),
+        consumeQuickExpenses: sl(),
       ),
     )
     ..registerLazySingleton<ThemeBloc>(
@@ -196,6 +235,21 @@ void _initBlocs() {
         getBudgets: sl(),
         saveBudget: sl(),
         deleteBudget: sl(),
+      ),
+    )
+    ..registerLazySingleton<ObligationBloc>(
+      () => ObligationBloc(
+        getObligations: sl(),
+        saveObligations: sl(),
+        deleteObligation: sl(),
+        deleteObligationGroup: sl(),
+        syncReminders: sl(),
+      ),
+    )
+    ..registerLazySingleton<HomeWidgetBloc>(
+      () => HomeWidgetBloc(
+        syncHomeWidget: sl(),
+        requestPinHomeWidget: sl(),
       ),
     );
 }

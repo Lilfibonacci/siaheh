@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:siaheh/domain/usecases/usecase.dart';
 import 'package:siaheh/domain/entities/bank_sms_message.dart';
+import 'package:siaheh/domain/entities/bank_transaction.dart';
+import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
+import 'package:siaheh/domain/entities/quick_expense_entry.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
 import 'package:siaheh/domain/usecases/finance/add_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/delete_custom_category_usecase.dart';
@@ -20,6 +23,7 @@ import 'package:siaheh/domain/usecases/finance/save_sender_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/sync_inbox_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/update_transaction_usecase.dart';
 import 'package:siaheh/domain/usecases/finance/watch_incoming_messages_usecase.dart';
+import 'package:siaheh/domain/usecases/widget/consume_quick_expenses_usecase.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 
@@ -43,6 +47,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     required this._watchIncomingMessages,
     required this._hasSmsPermission,
     required this._requestSmsPermission,
+    this._consumeQuickExpenses,
   }) : super(const FinanceState()) {
     on<FinanceStarted>(_onStarted);
     on<FinanceAppResumed>(_onAppResumed);
@@ -75,13 +80,44 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
   final WatchIncomingMessagesUseCase _watchIncomingMessages;
   final HasSmsPermissionUseCase _hasSmsPermission;
   final RequestSmsPermissionUseCase _requestSmsPermission;
+  final ConsumeQuickExpensesUseCase? _consumeQuickExpenses;
 
   StreamSubscription<BankSmsMessage>? _incomingSub;
+
+  Future<bool> _drainPendingQuickExpenses() async {
+    final consume = _consumeQuickExpenses;
+    if (consume == null) return false;
+    final List<QuickExpenseEntry> entries = await consume();
+    if (entries.isEmpty) return false;
+
+    for (final entry in entries) {
+      await _addTransaction(
+        BankTransaction(
+          id: entry.id,
+          smsId: 'widget_${entry.id}',
+          bankKey: IranianBankRegistry.cashKey,
+          senderNumber: BankTransaction.manualSenderId,
+          accountNumber: '',
+          type: TransactionType.expense,
+          amountRial: entry.amountRial,
+          balanceRial: null,
+          occurredAt: entry.occurredAt,
+          rawBody: 'ثبت سریع از ویجت صفحه اصلی',
+          title: entry.title,
+          merchantName: entry.title,
+          categoryId: entry.categoryId,
+          userEdited: true,
+        ),
+      );
+    }
+    return true;
+  }
 
   Future<void> _onStarted(
     FinanceStarted event,
     Emitter<FinanceState> emit,
   ) async {
+    await _drainPendingQuickExpenses();
     const noParams = NoParams();
     final tx = await _getTransactions(noParams);
     final msgs = await _getBankMessages(noParams);
@@ -113,10 +149,14 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     FinanceAppResumed event,
     Emitter<FinanceState> emit,
   ) async {
+    final bool drainedQuick = await _drainPendingQuickExpenses();
     final granted = await _hasSmsPermission(const NoParams());
     if (!granted) {
       if (state.hasPermission) {
         emit(state.copyWith(hasPermission: false));
+      }
+      if (drainedQuick) {
+        await _reloadLocal(emit);
       }
       return;
     }
