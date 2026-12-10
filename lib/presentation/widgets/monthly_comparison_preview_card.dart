@@ -34,7 +34,9 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
               : (isDark ? AppColors.emeraldDark : AppColors.emeraldLight));
 
     final String deltaBadge = pct == null
-        ? (hideAmounts ? '••••' : '${PersianFormat.toman(deltaRial.abs())} ت')
+        ? (hideAmounts
+              ? '••••'
+              : '${deltaRial > 0 ? '\u200E+' : (deltaRial < 0 ? '\u200E-' : '')}${PersianFormat.toman(deltaRial.abs())} تومان')
         : '${increased ? '+' : (deltaRial < 0 ? '-' : '')}${PersianFormat.digits('${pct.abs().round()}%')}';
 
     final String headlineInsight = comparison.insights.isNotEmpty
@@ -51,19 +53,12 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SiahehGlassCard(
-                  width: 36,
-                  height: 36,
-                  radius: 10,
-                  child: Center(
-                    child: Icon(
-                      Icons.compare_arrows_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary(brightness),
-                    ),
-                  ),
+                Icon(
+                  Icons.compare_arrows_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary(brightness),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +66,7 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
                       Text(
                         'مقایسه و روند ماهانه',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
@@ -97,10 +92,10 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
                   ),
                   child: Text(
                     deltaBadge,
-                    textDirection: TextDirection.ltr,
+                    textDirection: pct == null ? null : TextDirection.ltr,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: deltaColor,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: AppFonts.tabularNumbers,
                     ),
                   ),

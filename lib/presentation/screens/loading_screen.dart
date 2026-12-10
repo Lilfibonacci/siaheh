@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
+import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
+import 'package:siaheh/presentation/screens/onboarding_screen.dart';
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
@@ -20,7 +23,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
     Future.delayed(const Duration(milliseconds: 2000), () {
       if (!mounted) return;
-      context.goNamed(DashboardScreen.routeName);
+      final bool completed =
+          context.read<OnboardingBloc>().state.isCompleted;
+      context.goNamed(
+        completed ? DashboardScreen.routeName : OnboardingScreen.routeName,
+      );
     });
   }
 
@@ -38,7 +45,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Lottie.asset(
-                'assets/lottie/loading.json',
+                'assets/lottie/Money.json',
                 height: coinSize,
                 width: coinSize,
               ),

@@ -32,6 +32,7 @@ import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
@@ -454,6 +455,7 @@ void main() {
           ],
         );
         final homeWidgetBloc = HomeWidgetBloc();
+        final onboardingBloc = OnboardingBloc(initialCompleted: true);
 
         addTearDown(() async {
           await financeBloc.close();
@@ -462,6 +464,7 @@ void main() {
           await budgetBloc.close();
           await obligationBloc.close();
           await homeWidgetBloc.close();
+          await onboardingBloc.close();
           smsRepo.dispose();
         });
 
@@ -478,6 +481,7 @@ void main() {
                 BlocProvider.value(value: budgetBloc),
                 BlocProvider.value(value: obligationBloc),
                 BlocProvider.value(value: homeWidgetBloc),
+                BlocProvider.value(value: onboardingBloc),
               ],
               child: BlocBuilder<ThemeBloc, ThemeState>(
                 builder: (context, themeState) {

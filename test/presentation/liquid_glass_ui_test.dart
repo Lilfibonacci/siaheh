@@ -33,6 +33,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
@@ -203,12 +204,15 @@ Widget _buildHarness(
   BudgetBloc? budgetBloc,
   ObligationBloc? obligationBloc,
   HomeWidgetBloc? homeWidgetBloc,
+  OnboardingBloc? onboardingBloc,
 }) {
   final effectiveThemeBloc = themeBloc ?? ThemeBloc(initialMode: mode);
   final effectiveSecurityBloc = securityBloc ?? SecurityBloc();
   final effectiveBudgetBloc = budgetBloc ?? BudgetBloc();
   final effectiveObligationBloc = obligationBloc ?? ObligationBloc();
   final effectiveHomeWidgetBloc = homeWidgetBloc ?? HomeWidgetBloc();
+  final effectiveOnboardingBloc =
+      onboardingBloc ?? OnboardingBloc(initialCompleted: true);
   return LiquidGlassWidgets.wrap(
     brightnessResolver: Theme.maybeBrightnessOf,
     theme: SiahehGlass.themeData,
@@ -220,6 +224,7 @@ Widget _buildHarness(
         BlocProvider.value(value: effectiveBudgetBloc),
         BlocProvider.value(value: effectiveObligationBloc),
         BlocProvider.value(value: effectiveHomeWidgetBloc),
+        BlocProvider.value(value: effectiveOnboardingBloc),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp(
@@ -948,6 +953,13 @@ void main() {
       );
       expect(find.text('منابع پیامک بانکی'), findsOneWidget);
       expect(find.text('پیامک‌های بانکی'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('راهنمای آشنایی با سیاهه'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('راهنمای آشنایی با سیاهه'), findsOneWidget);
     },
   );
 }

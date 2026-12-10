@@ -278,6 +278,7 @@ class SiahehGlassCard extends StatelessWidget {
     this.borderColor,
     this.tintColor,
     this.shape,
+    this.quality = GlassQuality.standard,
   });
 
   final Widget child;
@@ -289,6 +290,7 @@ class SiahehGlassCard extends StatelessWidget {
   final Color? borderColor;
   final Color? tintColor;
   final LiquidShape? shape;
+  final GlassQuality? quality;
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +301,7 @@ class SiahehGlassCard extends StatelessWidget {
     final Widget card = RepaintBoundary(
       child: GlassContainer(
         useOwnLayer: true,
-        quality: GlassQuality.standard,
+        quality: quality,
         width: width,
         height: height,
         shape: effectiveShape,

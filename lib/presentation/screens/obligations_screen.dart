@@ -106,7 +106,7 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                               Text(
                                 'اقساط و چک‌ها',
                                 style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
@@ -131,7 +131,7 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                         Expanded(
                           child: SiahehGlassCard(
                             radius: 16,
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -144,13 +144,13 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   hideAmounts
-                                      ? '••••'
-                                      : '${PersianFormat.toman(unpaidMonthRial)} ت',
+                                      ? '•••• تومان'
+                                      : '${PersianFormat.toman(unpaidMonthRial)} تومان',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     color: isDark
                                         ? AppColors.lime
                                         : AppColors.obsidian,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     fontFeatures: AppFonts.tabularNumbers,
                                   ),
                                 ),
@@ -162,7 +162,7 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                         Expanded(
                           child: SiahehGlassCard(
                             radius: 16,
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -175,10 +175,10 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   hideAmounts
-                                      ? '••••'
-                                      : '${PersianFormat.toman(totalUnpaidRial)} ت',
+                                      ? '•••• تومان'
+                                      : '${PersianFormat.toman(totalUnpaidRial)} تومان',
                                   style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     fontFeatures: AppFonts.tabularNumbers,
                                   ),
                                 ),
@@ -291,15 +291,15 @@ class _ObligationsScreenState extends State<ObligationsScreen> {
                   ),
                 ],
               ),
-              Positioned(
-                left: 20,
+              PositionedDirectional(
+                end: 20,
                 bottom: 20 + bottomInset,
                 child: GlassButton.custom(
                   useOwnLayer: true,
                   height: 48,
                   shape: const LiquidRoundedSuperellipse(borderRadius: 16),
                   tintColor: AppColors.lime.withValues(alpha: 0.92),
-                  glowColor: AppColors.lime.withValues(alpha: 0.22),
+                  glowColor: Colors.transparent,
                   label: 'ثبت قسط یا چک',
                   onTap: () => showAddObligationSheet(context),
                   child: Padding(

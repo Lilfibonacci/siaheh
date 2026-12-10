@@ -96,7 +96,7 @@ class UpcomingObligationsCard extends StatelessWidget {
             if (preview.isEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                'اقساط ماهانه و سررسید چک‌ها را ثبت کنید تا پیش از موعد یادآور محلی بگیرید و پول آزاد قابل خرج محاسبه شود.',
+                'اقساط ماهانه و سررسید چک‌ها را ثبت کنید تا پیش از موعد یادآور محلی بگیرید و پول آزاد قابل خرج محاسبه شود',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary(brightness),
                   height: 1.55,
@@ -239,8 +239,7 @@ class _ObligationPreviewRow extends StatelessWidget {
               label: 'تأیید پرداخت',
               size: 32,
               iconSize: 16,
-              iconColor: isDark ? AppColors.lime : AppColors.obsidian,
-              tintColor: AppColors.lime.withValues(alpha: isDark ? 0.16 : 0.36),
+              iconColor: AppColors.textSecondary(brightness),
               onTap: onTogglePaid,
             ),
           ],

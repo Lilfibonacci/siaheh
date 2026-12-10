@@ -103,7 +103,7 @@ class _MonthlyComparisonScreenState extends State<MonthlyComparisonScreen> {
                         Text(
                           'مقایسه و روند ماهانه',
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
@@ -179,6 +179,7 @@ class _MonthlyComparisonScreenState extends State<MonthlyComparisonScreen> {
                   Expanded(
                     child: _ComparisonKpiCard(
                       title: 'هزینه ${comparison.monthA.compactLabel()}',
+                      compareLabel: comparison.monthB.compactLabel(),
                       amountRial: comparison.summaryA.expenseRial,
                       deltaRial: comparison.expenseDeltaRial,
                       deltaPercent: comparison.expenseDeltaPercent,
@@ -190,6 +191,7 @@ class _MonthlyComparisonScreenState extends State<MonthlyComparisonScreen> {
                   Expanded(
                     child: _ComparisonKpiCard(
                       title: 'درآمد ${comparison.monthA.compactLabel()}',
+                      compareLabel: comparison.monthB.compactLabel(),
                       amountRial: comparison.summaryA.incomeRial,
                       deltaRial: comparison.incomeDeltaRial,
                       deltaPercent: comparison.incomeDeltaPercent,
@@ -212,30 +214,49 @@ class _MonthlyComparisonScreenState extends State<MonthlyComparisonScreen> {
                           Icon(
                             Icons.insights_rounded,
                             size: 18,
-                            color: isDark ? AppColors.lime : AppColors.obsidian,
+                            color: AppColors.textSecondary(brightness),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'خلاصه تحلیل آفلاین',
                             style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       for (final insight in comparison.insights)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            hideAmounts && insight.contains('تومان')
-                                ? '• جزئیات عددی در حالت حریم خصوصی پنهان است'
-                                : '• $insight',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary(brightness),
-                              height: 1.55,
-                              fontFeatures: AppFonts.tabularNumbers,
-                            ),
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Container(
+                                  width: 4,
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.textMuted(brightness),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  hideAmounts && insight.contains('تومان')
+                                      ? 'جزئیات عددی در حالت حریم خصوصی پنهان است'
+                                      : insight,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.textSecondary(brightness),
+                                    height: 1.6,
+                                    fontFeatures: AppFonts.tabularNumbers,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                     ],
@@ -402,6 +423,7 @@ class _MonthlyComparisonScreenState extends State<MonthlyComparisonScreen> {
 class _ComparisonKpiCard extends StatelessWidget {
   const _ComparisonKpiCard({
     required this.title,
+    required this.compareLabel,
     required this.amountRial,
     required this.deltaRial,
     required this.deltaPercent,
@@ -410,6 +432,7 @@ class _ComparisonKpiCard extends StatelessWidget {
   });
 
   final String title;
+  final String compareLabel;
   final int amountRial;
   final int deltaRial;
   final double? deltaPercent;
@@ -429,12 +452,14 @@ class _ComparisonKpiCard extends StatelessWidget {
               : (isDark ? AppColors.crimsonDark : AppColors.crimsonLight));
     final String sign = deltaRial > 0 ? '+' : (deltaRial < 0 ? '-' : '');
     final String deltaText = deltaPercent == null
-        ? (hideAmounts ? '••••' : '$sign${PersianFormat.toman(deltaRial.abs())} ت')
+        ? (hideAmounts
+              ? '••••'
+              : '${sign.isEmpty ? '' : '\u200E$sign'}${PersianFormat.toman(deltaRial.abs())} تومان')
         : '$sign${PersianFormat.digits('${deltaPercent!.abs().round()}%')}';
 
     return SiahehGlassCard(
       radius: 16,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -452,30 +477,44 @@ class _ComparisonKpiCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               hideAmounts
-                  ? '•••• ت'
-                  : '${PersianFormat.toman(amountRial)} ت',
+                  ? '•••• تومان'
+                  : '${PersianFormat.toman(amountRial)} تومان',
               style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 fontFeatures: AppFonts.tabularNumbers,
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: badgeColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              deltaText,
-              textDirection: TextDirection.ltr,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: badgeColor,
-                fontWeight: FontWeight.w700,
-                fontFeatures: AppFonts.tabularNumbers,
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  deltaText,
+                  textDirection:
+                      deltaPercent == null ? null : TextDirection.ltr,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: badgeColor,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: AppFonts.tabularNumbers,
+                  ),
+                ),
               ),
-            ),
+              Text(
+                'نسبت به $compareLabel',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textMuted(brightness),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -500,7 +539,7 @@ class _TrendLegendDot extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(

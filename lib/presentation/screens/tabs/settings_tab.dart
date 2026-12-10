@@ -16,6 +16,7 @@ import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
+import 'package:siaheh/presentation/screens/onboarding_screen.dart';
 import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
 import 'package:siaheh/presentation/widgets/section_header.dart';
 
@@ -372,16 +373,36 @@ class SettingsTab extends StatelessWidget {
             child: SiahehGlassCard(
               radius: 20,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: _SettingsRow(
-                icon: Icons.info_outline_rounded,
-                title: 'درباره ما و مجوز منبع‌باز',
-                subtitle: 'نسخه ۱.۰.۰ • متن‌باز (MIT) • کاملاً آفلاین',
-                trailing: Icon(
-                  Icons.chevron_left_rounded,
-                  size: 18,
-                  color: AppColors.textMuted(brightness),
-                ),
-                onTap: () => _showAboutSheet(context),
+              child: Column(
+                children: [
+                  _SettingsRow(
+                    icon: Icons.explore_outlined,
+                    title: 'راهنمای آشنایی با سیاهه',
+                    subtitle: 'پیش‌نمایش تعاملی بخش‌های مختلف برنامه',
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
+                    ),
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const OnboardingScreen(isReplay: true),
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
+                    icon: Icons.info_outline_rounded,
+                    title: 'درباره ما و مجوز منبع‌باز',
+                    subtitle: 'نسخه ۱.۰.۰ • متن‌باز (MIT) • کاملاً آفلاین',
+                    trailing: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 18,
+                      color: AppColors.textMuted(brightness),
+                    ),
+                    onTap: () => _showAboutSheet(context),
+                  ),
+                ],
               ),
             ),
           ),

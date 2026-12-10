@@ -10,6 +10,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
@@ -21,7 +22,6 @@ Future<void> main() async {
     LiquidGlassWidgets.wrap(
       adaptiveQuality: true,
       adaptiveConfig: const GlassAdaptiveScopeConfig(
-        initialQuality: GlassQuality.standard,
         frostStep: true,
         targetFrameMs: 16,
       ),
@@ -60,6 +60,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: sl<BudgetBloc>()),
         BlocProvider.value(value: sl<ObligationBloc>()),
         BlocProvider.value(value: sl<HomeWidgetBloc>()),
+        BlocProvider.value(value: sl<OnboardingBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp.router(
