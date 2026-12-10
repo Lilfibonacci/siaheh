@@ -18,6 +18,7 @@ import 'package:siaheh/domain/entities/category_rule.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
 import 'package:siaheh/domain/entities/financial_obligation.dart';
 import 'package:siaheh/domain/entities/jalali_date_filter.dart';
+import 'package:siaheh/domain/entities/pro_entitlement.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
@@ -34,6 +35,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
@@ -205,6 +207,7 @@ Widget _buildHarness(
   ObligationBloc? obligationBloc,
   HomeWidgetBloc? homeWidgetBloc,
   OnboardingBloc? onboardingBloc,
+  ProBloc? proBloc,
 }) {
   final effectiveThemeBloc = themeBloc ?? ThemeBloc(initialMode: mode);
   final effectiveSecurityBloc = securityBloc ?? SecurityBloc();
@@ -213,6 +216,8 @@ Widget _buildHarness(
   final effectiveHomeWidgetBloc = homeWidgetBloc ?? HomeWidgetBloc();
   final effectiveOnboardingBloc =
       onboardingBloc ?? OnboardingBloc(initialCompleted: true);
+  final effectiveProBloc =
+      proBloc ?? ProBloc(initialEntitlement: ProEntitlement.free);
   return LiquidGlassWidgets.wrap(
     brightnessResolver: Theme.maybeBrightnessOf,
     theme: SiahehGlass.themeData,
@@ -225,6 +230,7 @@ Widget _buildHarness(
         BlocProvider.value(value: effectiveObligationBloc),
         BlocProvider.value(value: effectiveHomeWidgetBloc),
         BlocProvider.value(value: effectiveOnboardingBloc),
+        BlocProvider.value(value: effectiveProBloc),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp(
@@ -884,12 +890,19 @@ void main() {
         ),
       );
       final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      final proBloc = ProBloc(
+        initialEntitlement: const ProEntitlement(
+          isPro: true,
+          plan: ProPlan.lifetime,
+        ),
+      );
       addTearDown(() async {
         await bloc.close();
+        await proBloc.close();
         repo.dispose();
       });
 
-      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark));
+      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark, proBloc: proBloc));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
@@ -931,12 +944,19 @@ void main() {
 
       final repo = _TestSmsRepository();
       final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      final proBloc = ProBloc(
+        initialEntitlement: const ProEntitlement(
+          isPro: true,
+          plan: ProPlan.lifetime,
+        ),
+      );
       addTearDown(() async {
         await bloc.close();
+        await proBloc.close();
         repo.dispose();
       });
 
-      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark));
+      await tester.pumpWidget(_buildHarness(bloc, ThemeMode.dark, proBloc: proBloc));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
@@ -960,6 +980,66 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('راهنمای آشنایی با سیاهه'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Pro Freemium gating: free user sees ProPaywallSheet on Phase 2 comparison & Phase 4 widget',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final repo = _TestSmsRepository();
+      final bloc = createFinanceBloc(repo)..add(const FinanceStarted());
+      final freeProBloc = ProBloc(initialEntitlement: ProEntitlement.free);
+      addTearDown(() async {
+        await bloc.close();
+        await freeProBloc.close();
+        repo.dispose();
+      });
+
+      await tester.pumpWidget(
+        _buildHarness(bloc, ThemeMode.dark, proBloc: freeProBloc),
+      );
+      await tester.pumpAndSettle();
+
+      // Phase 2 comparison preview opens ProPaywallSheet when user is free.
+      final Finder comparisonPill = find.descendant(
+        of: find.byType(MonthlyComparisonPreviewCard),
+        matching: find.byType(SiahehGlassPillButton),
+      );
+      await tester.scrollUntilVisible(
+        comparisonPill,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -140));
+      await tester.pumpAndSettle();
+
+      await tester.tap(comparisonPill);
+      await tester.pumpAndSettle();
+      expect(find.text('سیاهه پرو'), findsOneWidget);
+      expect(find.text('فعال‌سازی سیاهه پرو'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('بستن'));
+      await tester.pumpAndSettle();
+
+      // Switch to SettingsTab -> tapping ویجت صفحه اصلی opens ProPaywallSheet when free.
+      await tester.tap(find.text('تنظیمات').last, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('سیاهه پرو'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('ویجت صفحه اصلی'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -120));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('ویجت صفحه اصلی'));
+      await tester.pumpAndSettle();
+      expect(find.text('فعال‌سازی سیاهه پرو'), findsOneWidget);
     },
   );
 }

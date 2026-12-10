@@ -2,6 +2,7 @@ package com.example.siaheh
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.EditText
@@ -21,6 +22,23 @@ class QuickAddExpenseActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences(SiahehHomeWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(SiahehHomeWidgetProvider.KEY_IS_PRO, false)) {
+            Toast.makeText(
+                this,
+                "ثبت سریع از ویجت مخصوص سیاهه پرو است",
+                Toast.LENGTH_SHORT,
+            ).show()
+            startActivity(
+                Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+            )
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_quick_add_expense)
 
         selectedCategory = intent.getStringExtra(EXTRA_CATEGORY) ?: "خوراک"

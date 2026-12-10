@@ -6,6 +6,7 @@ import 'package:siaheh/core/theme/app_colors.dart';
 import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
+import 'package:siaheh/domain/entities/pro_entitlement.dart';
 import 'package:siaheh/presentation/bloc/budget/budget_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
@@ -14,10 +15,12 @@ import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/onboarding_screen.dart';
 import 'package:siaheh/presentation/widgets/budget_manage_sheet.dart';
+import 'package:siaheh/presentation/widgets/pro_paywall_sheet.dart';
 import 'package:siaheh/presentation/widgets/section_header.dart';
 
 /// Liquid Glass Settings tab centralizing appearance, security & privacy mode,
@@ -51,6 +54,8 @@ class SettingsTab extends StatelessWidget {
     final int budgetCount = context.watch<BudgetBloc>().state.budgets.length;
     final int unpaidObligationsCount =
         context.watch<ObligationBloc>().state.unpaidObligations.length;
+    final ProState proState = context.watch<ProBloc>().state;
+    final bool isPro = proState.isPro;
 
     final List<UiSender> senders = mapper.senders;
     final int enabledSenders = senders.where((s) => s.enabled).length;
@@ -243,6 +248,40 @@ class SettingsTab extends StatelessWidget {
               child: Column(
                 children: [
                   _SettingsRow(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'سیاهه پرو',
+                    subtitle: isPro
+                        ? (proState.entitlement.plan == ProPlan.annual
+                              ? 'فعال • اشتراک سالانه'
+                              : 'فعال • نسخه دائمی')
+                        : 'ارتقا برای اقساط چندماهه، مقایسه ماهانه و ویجت',
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isPro)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Text(
+                              'فعال',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: isDark
+                                    ? AppColors.lime
+                                    : AppColors.limeInkLight,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        Icon(
+                          Icons.chevron_left_rounded,
+                          size: 18,
+                          color: AppColors.textMuted(brightness),
+                        ),
+                      ],
+                    ),
+                    onTap: () => showProPaywallSheet(context),
+                  ),
+                  Divider(height: 1, color: dividerColor),
+                  _SettingsRow(
                     icon: Icons.bar_chart_rounded,
                     title: 'بودجه ماهانه',
                     subtitle: budgetCount == 0
@@ -276,10 +315,28 @@ class SettingsTab extends StatelessWidget {
                     icon: Icons.compare_arrows_rounded,
                     title: 'مقایسه و روند ماهانه',
                     subtitle: 'مقایسه مخارج دو ماه و نمودار ۶ تا ۱۲ ماهه',
-                    trailing: Icon(
-                      Icons.chevron_left_rounded,
-                      size: 18,
-                      color: AppColors.textMuted(brightness),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!isPro)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Text(
+                              'پرو',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: isDark
+                                    ? AppColors.lime
+                                    : AppColors.limeInkLight,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        Icon(
+                          Icons.chevron_left_rounded,
+                          size: 18,
+                          color: AppColors.textMuted(brightness),
+                        ),
+                      ],
                     ),
                     onTap: onOpenComparison,
                   ),
@@ -288,14 +345,41 @@ class SettingsTab extends StatelessWidget {
                     icon: Icons.widgets_outlined,
                     title: 'ویجت صفحه اصلی',
                     subtitle: 'ثبت سریع هزینه بدون باز کردن برنامه',
-                    trailing: Icon(
-                      Icons.chevron_left_rounded,
-                      size: 18,
-                      color: AppColors.textMuted(brightness),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!isPro)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Text(
+                              'پرو',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: isDark
+                                    ? AppColors.lime
+                                    : AppColors.limeInkLight,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        Icon(
+                          Icons.chevron_left_rounded,
+                          size: 18,
+                          color: AppColors.textMuted(brightness),
+                        ),
+                      ],
                     ),
-                    onTap: () => context.read<HomeWidgetBloc>().add(
-                      const HomeWidgetPinRequested(),
-                    ),
+                    onTap: () {
+                      if (isPro) {
+                        context.read<HomeWidgetBloc>().add(
+                          const HomeWidgetPinRequested(),
+                        );
+                      } else {
+                        showProPaywallSheet(
+                          context,
+                          highlightFeature: ProFeature.homeWidgetQuickAdd,
+                        );
+                      }
+                    },
                   ),
                   Divider(height: 1, color: dividerColor),
                   _SettingsRow(

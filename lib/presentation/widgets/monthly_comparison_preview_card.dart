@@ -13,11 +13,13 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
     required this.comparison,
     required this.onOpenComparison,
     this.hideAmounts = false,
+    this.isPro = true,
   });
 
   final UiMonthComparison comparison;
   final VoidCallback onOpenComparison;
   final bool hideAmounts;
+  final bool isPro;
 
   @override
   Widget build(BuildContext context) {
@@ -117,8 +119,12 @@ class MonthlyComparisonPreviewCard extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: SiahehGlassPillButton(
-                icon: Icons.bar_chart_rounded,
-                label: 'مشاهده مقایسه و نمودار روند',
+                icon: isPro
+                    ? Icons.bar_chart_rounded
+                    : Icons.lock_outline_rounded,
+                label: isPro
+                    ? 'مشاهده مقایسه و نمودار روند'
+                    : 'مقایسه کامل • پرو',
                 accentLime: true,
                 onTap: onOpenComparison,
               ),

@@ -10,6 +10,10 @@ import 'package:siaheh/data/datasources/obligation_local_data_source.dart';
 import 'package:siaheh/data/datasources/obligation_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/onboarding_local_data_source.dart';
 import 'package:siaheh/data/datasources/onboarding_local_data_source_impl.dart';
+import 'package:siaheh/data/datasources/pro_billing_data_source.dart';
+import 'package:siaheh/data/datasources/pro_billing_data_source_impl.dart';
+import 'package:siaheh/data/datasources/pro_local_data_source.dart';
+import 'package:siaheh/data/datasources/pro_local_data_source_impl.dart';
 import 'package:siaheh/data/datasources/reminder_data_source.dart';
 import 'package:siaheh/data/datasources/reminder_data_source_impl.dart';
 import 'package:siaheh/data/datasources/security_local_data_source.dart';
@@ -29,6 +33,7 @@ import 'package:siaheh/data/repositories/budget_repository_impl.dart';
 import 'package:siaheh/data/repositories/home_widget_repository_impl.dart';
 import 'package:siaheh/data/repositories/obligation_repository_impl.dart';
 import 'package:siaheh/data/repositories/onboarding_repository_impl.dart';
+import 'package:siaheh/data/repositories/pro_repository_impl.dart';
 import 'package:siaheh/data/repositories/security_repository_impl.dart';
 import 'package:siaheh/data/repositories/sms_repository_impl.dart';
 import 'package:siaheh/data/repositories/theme_repository_impl.dart';
@@ -36,6 +41,7 @@ import 'package:siaheh/domain/repositories/budget_repository.dart';
 import 'package:siaheh/domain/repositories/home_widget_repository.dart';
 import 'package:siaheh/domain/repositories/obligation_repository.dart';
 import 'package:siaheh/domain/repositories/onboarding_repository.dart';
+import 'package:siaheh/domain/repositories/pro_repository.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
 import 'package:siaheh/domain/repositories/sms_repository.dart';
 import 'package:siaheh/domain/repositories/theme_repository.dart';
@@ -65,6 +71,10 @@ import 'package:siaheh/domain/usecases/obligation/save_obligations_usecase.dart'
 import 'package:siaheh/domain/usecases/obligation/sync_obligation_reminders_usecase.dart';
 import 'package:siaheh/domain/usecases/onboarding/get_onboarding_completed_usecase.dart';
 import 'package:siaheh/domain/usecases/onboarding/set_onboarding_completed_usecase.dart';
+import 'package:siaheh/domain/usecases/pro/get_pro_entitlement_usecase.dart';
+import 'package:siaheh/domain/usecases/pro/purchase_pro_usecase.dart';
+import 'package:siaheh/domain/usecases/pro/restore_pro_purchases_usecase.dart';
+import 'package:siaheh/domain/usecases/pro/set_debug_pro_override_usecase.dart';
 import 'package:siaheh/domain/usecases/security/authenticate_user_usecase.dart';
 import 'package:siaheh/domain/usecases/security/can_authenticate_usecase.dart';
 import 'package:siaheh/domain/usecases/security/get_app_lock_enabled_usecase.dart';
@@ -81,6 +91,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
@@ -108,6 +119,7 @@ Future<void> _initDataSources() async {
   final themeLocalDataSource = ThemeLocalDataSourceImpl(syncMetaBox);
   final securityLocalDataSource = SecurityLocalDataSourceImpl(syncMetaBox);
   final onboardingLocalDataSource = OnboardingLocalDataSourceImpl(syncMetaBox);
+  final proLocalDataSource = ProLocalDataSourceImpl(syncMetaBox);
   final budgetLocalDataSource = await BudgetLocalDataSourceImpl.open();
   final obligationLocalDataSource = await ObligationLocalDataSourceImpl.open();
 
@@ -116,12 +128,14 @@ Future<void> _initDataSources() async {
     ..registerSingleton<ThemeLocalDataSource>(themeLocalDataSource)
     ..registerSingleton<SecurityLocalDataSource>(securityLocalDataSource)
     ..registerSingleton<OnboardingLocalDataSource>(onboardingLocalDataSource)
+    ..registerSingleton<ProLocalDataSource>(proLocalDataSource)
     ..registerSingleton<BudgetLocalDataSource>(budgetLocalDataSource)
     ..registerSingleton<ObligationLocalDataSource>(obligationLocalDataSource)
     ..registerLazySingleton<SmsInboxDataSource>(SmsInboxDataSourceImpl.new)
     ..registerLazySingleton<BiometricDataSource>(BiometricDataSourceImpl.new)
     ..registerLazySingleton<ReminderDataSource>(ReminderDataSourceImpl.new)
-    ..registerLazySingleton<HomeWidgetDataSource>(HomeWidgetDataSourceImpl.new);
+    ..registerLazySingleton<HomeWidgetDataSource>(HomeWidgetDataSourceImpl.new)
+    ..registerLazySingleton<ProBillingDataSource>(ProBillingDataSourceImpl.new);
 }
 
 void _initParsers() {
@@ -161,6 +175,9 @@ void _initRepositories() {
     )
     ..registerLazySingleton<OnboardingRepository>(
       () => OnboardingRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<ProRepository>(
+      () => ProRepositoryImpl(sl(), sl()),
     );
 }
 
@@ -202,7 +219,11 @@ void _initUseCases() {
     ..registerLazySingleton(() => ConsumeQuickExpensesUseCase(sl()))
     ..registerLazySingleton(() => RequestPinHomeWidgetUseCase(sl()))
     ..registerLazySingleton(() => GetOnboardingCompletedUseCase(sl()))
-    ..registerLazySingleton(() => SetOnboardingCompletedUseCase(sl()));
+    ..registerLazySingleton(() => SetOnboardingCompletedUseCase(sl()))
+    ..registerLazySingleton(() => GetProEntitlementUseCase(sl()))
+    ..registerLazySingleton(() => PurchaseProUseCase(sl()))
+    ..registerLazySingleton(() => RestoreProPurchasesUseCase(sl()))
+    ..registerLazySingleton(() => SetDebugProOverrideUseCase(sl()));
 }
 
 void _initBlocs() {
@@ -270,6 +291,14 @@ void _initBlocs() {
       () => OnboardingBloc(
         getOnboardingCompleted: sl(),
         setOnboardingCompleted: sl(),
+      ),
+    )
+    ..registerLazySingleton<ProBloc>(
+      () => ProBloc(
+        getEntitlement: sl(),
+        purchasePro: sl(),
+        restorePurchases: sl(),
+        setDebugOverride: sl(),
       ),
     );
 }

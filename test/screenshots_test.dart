@@ -18,6 +18,7 @@ import 'package:siaheh/domain/entities/category_rule.dart';
 import 'package:siaheh/domain/entities/custom_category.dart';
 import 'package:siaheh/domain/entities/financial_obligation.dart';
 import 'package:siaheh/domain/entities/iranian_bank_registry.dart';
+import 'package:siaheh/domain/entities/pro_entitlement.dart';
 import 'package:siaheh/domain/entities/sms_sender.dart';
 import 'package:siaheh/domain/entities/sync_result.dart';
 import 'package:siaheh/domain/repositories/security_repository.dart';
@@ -33,6 +34,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/dashboard_screen.dart';
@@ -456,6 +458,12 @@ void main() {
         );
         final homeWidgetBloc = HomeWidgetBloc();
         final onboardingBloc = OnboardingBloc(initialCompleted: true);
+        final proBloc = ProBloc(
+          initialEntitlement: const ProEntitlement(
+            isPro: true,
+            plan: ProPlan.lifetime,
+          ),
+        );
 
         addTearDown(() async {
           await financeBloc.close();
@@ -465,6 +473,7 @@ void main() {
           await obligationBloc.close();
           await homeWidgetBloc.close();
           await onboardingBloc.close();
+          await proBloc.close();
           smsRepo.dispose();
         });
 
@@ -482,6 +491,7 @@ void main() {
                 BlocProvider.value(value: obligationBloc),
                 BlocProvider.value(value: homeWidgetBloc),
                 BlocProvider.value(value: onboardingBloc),
+                BlocProvider.value(value: proBloc),
               ],
               child: BlocBuilder<ThemeBloc, ThemeState>(
                 builder: (context, themeState) {

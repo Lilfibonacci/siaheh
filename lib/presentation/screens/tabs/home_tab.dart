@@ -10,6 +10,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/widgets/account_card.dart';
 import 'package:siaheh/presentation/widgets/add_obligation_sheet.dart';
@@ -224,6 +225,7 @@ class _HomeTabState extends State<HomeTab> {
               MonthlyComparisonPreviewCard(
                 comparison: monthComparison,
                 hideAmounts: hideAmounts,
+                isPro: context.select<ProBloc, bool>((b) => b.state.isPro),
                 onOpenComparison: widget.onOpenComparison,
               ),
             ],

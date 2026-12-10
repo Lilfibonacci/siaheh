@@ -17,6 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
         private const val SMS_READER_CHANNEL = "com.example.siaheh/sms_reader"
         private const val REMINDERS_CHANNEL = "com.example.siaheh/reminders"
         private const val HOME_WIDGET_CHANNEL = "com.example.siaheh/home_widget"
+        private const val BILLING_CHANNEL = "com.example.siaheh/billing"
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -39,6 +40,23 @@ class MainActivity : FlutterFragmentActivity() {
                         ?: emptyList()
                     ObligationReminderScheduler.syncReminders(applicationContext, reminders)
                     result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            BILLING_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "purchase" -> {
+                    val sku = call.argument<String>("sku") ?: "siaheh_pro_lifetime"
+                    val isSub = call.argument<Boolean>("isSubscription") ?: false
+                    result.success(ProBillingBridge.handlePurchase(this, sku, isSub))
+                }
+                "restorePurchases" -> {
+                    result.success(ProBillingBridge.handleRestore(this))
                 }
                 else -> result.notImplemented()
             }
@@ -78,6 +96,10 @@ class MainActivity : FlutterFragmentActivity() {
                         .putBoolean(
                             SiahehHomeWidgetProvider.KEY_HIDE_AMOUNTS,
                             call.argument<Boolean>("hideAmounts") ?: false,
+                        )
+                        .putBoolean(
+                            SiahehHomeWidgetProvider.KEY_IS_PRO,
+                            call.argument<Boolean>("isPro") ?: false,
                         )
                         .apply()
                     SiahehHomeWidgetProvider.updateAllWidgets(applicationContext)

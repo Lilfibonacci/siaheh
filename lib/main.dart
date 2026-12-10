@@ -11,6 +11,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 import 'package:siaheh/presentation/bloc/onboarding/onboarding_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 
@@ -61,6 +62,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: sl<ObligationBloc>()),
         BlocProvider.value(value: sl<HomeWidgetBloc>()),
         BlocProvider.value(value: sl<OnboardingBloc>()),
+        BlocProvider.value(value: sl<ProBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) => MaterialApp.router(

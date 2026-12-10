@@ -6,6 +6,7 @@ import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/domain/entities/home_widget_snapshot.dart';
+import 'package:siaheh/domain/entities/pro_entitlement.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_bloc.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_event.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_mapper.dart';
@@ -13,6 +14,7 @@ import 'package:siaheh/presentation/bloc/finance/finance_state.dart';
 import 'package:siaheh/presentation/bloc/finance/finance_ui_models.dart';
 import 'package:siaheh/presentation/bloc/home_widget/home_widget_bloc.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
 import 'package:siaheh/presentation/bloc/security/security_bloc.dart';
 import 'package:siaheh/presentation/bloc/theme/theme_bloc.dart';
 import 'package:siaheh/presentation/screens/monthly_comparison_screen.dart';
@@ -23,6 +25,7 @@ import 'package:siaheh/presentation/screens/tabs/senders_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/settings_tab.dart';
 import 'package:siaheh/presentation/screens/tabs/transactions_tab.dart';
 import 'package:siaheh/presentation/widgets/app_lock_overlay.dart';
+import 'package:siaheh/presentation/widgets/pro_paywall_sheet.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -59,6 +62,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final ThemeState themeState = context.read<ThemeBloc>().state;
     final SecurityState securityState = context.read<SecurityBloc>().state;
     final ObligationState obligationState = context.read<ObligationBloc>().state;
+    final ProState proState = context.read<ProBloc>().state;
 
     final FinanceMapper m = FinanceMapper.of(financeState);
     final int totalBalance = m.accounts.fold(0, (s, a) => s + a.balanceRial);
@@ -81,6 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           monthLabel: m.currentJalaliMonthLabel,
           themeMode: themeModeStr,
           hideAmounts: securityState.privacyModeEnabled,
+          isPro: proState.isPro,
         ),
       ),
     );
@@ -121,6 +126,20 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
       ),
     );
+  }
+
+  void _openComparisonOrPaywall() {
+    final ProState proState = context.read<ProBloc>().state;
+    if (proState.hasFeature(ProFeature.monthlyComparison)) {
+      _openSubPage(
+        MonthlyComparisonScreen(onCategorySelected: _openCategoryTransactions),
+      );
+    } else {
+      showProPaywallSheet(
+        context,
+        highlightFeature: ProFeature.monthlyComparison,
+      );
+    }
   }
 
   void _openCategoryTransactions(
@@ -202,6 +221,25 @@ class _DashboardScreenState extends State<DashboardScreen>
                   BlocListener<ObligationBloc, ObligationState>(
                     listener: (_, _) => _syncHomeWidget(),
                   ),
+                  BlocListener<ProBloc, ProState>(
+                    listenWhen: (prev, curr) =>
+                        prev.isPro != curr.isPro ||
+                        (prev.feedbackVersion != curr.feedbackVersion &&
+                            curr.feedbackMessage != null),
+                    listener: (context, state) {
+                      _syncHomeWidget();
+                      if (state.feedbackMessage != null) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(state.feedbackMessage!),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                      }
+                    },
+                  ),
                 ],
                 child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -216,11 +254,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 onOpenObligations: () => _openSubPage(
                   const ObligationsScreen(),
                 ),
-                onOpenComparison: () => _openSubPage(
-                  MonthlyComparisonScreen(
-                    onCategorySelected: _openCategoryTransactions,
-                  ),
-                ),
+                onOpenComparison: _openComparisonOrPaywall,
               ),
             ),
             TickerMode(
@@ -247,11 +281,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                       onOpenObligations: () => _openSubPage(
                         const ObligationsScreen(),
                       ),
-                      onOpenComparison: () => _openSubPage(
-                        MonthlyComparisonScreen(
-                          onCategorySelected: _openCategoryTransactions,
-                        ),
-                      ),
+                      onOpenComparison: _openComparisonOrPaywall,
                     )
                   : const SizedBox.shrink(),
             ),

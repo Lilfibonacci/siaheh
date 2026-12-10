@@ -8,7 +8,10 @@ import 'package:siaheh/core/theme/app_fonts.dart';
 import 'package:siaheh/core/theme/siaheh_glass.dart';
 import 'package:siaheh/core/utils/persian_format.dart';
 import 'package:siaheh/domain/entities/financial_obligation.dart';
+import 'package:siaheh/domain/entities/pro_entitlement.dart';
 import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
+import 'package:siaheh/presentation/bloc/pro/pro_bloc.dart';
+import 'package:siaheh/presentation/widgets/pro_paywall_sheet.dart';
 
 /// Opens a bounded Liquid Glass bottom sheet to record either an installment
 /// series (single or multi-month Jalali schedule) or a cheque with maturity
@@ -16,6 +19,7 @@ import 'package:siaheh/presentation/bloc/obligation/obligation_bloc.dart';
 Future<void> showAddObligationSheet(BuildContext context) {
   final ThemeData capturedTheme = Theme.of(context);
   final ObligationBloc capturedBloc = context.read<ObligationBloc>();
+  final ProBloc capturedProBloc = context.read<ProBloc>();
 
   return GlassSheet.show<void>(
     context: context,
@@ -31,8 +35,11 @@ Future<void> showAddObligationSheet(BuildContext context) {
     dragIndicatorColor: capturedTheme.colorScheme.onSurface.withValues(
       alpha: 0.28,
     ),
-    builder: (_) => BlocProvider.value(
-      value: capturedBloc,
+    builder: (_) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: capturedBloc),
+        BlocProvider.value(value: capturedProBloc),
+      ],
       child: Theme(
         data: capturedTheme,
         child: const Directionality(
@@ -134,6 +141,22 @@ class _AddObligationSheetState extends State<_AddObligationSheet> {
       return;
     }
 
+    final ObligationBloc obligationBloc = context.read<ObligationBloc>();
+    final ProState proState = context.read<ProBloc>().state;
+    final int requestedCount =
+        _kind == ObligationKind.installment ? _installmentCount : 1;
+    final int currentUnpaid = obligationBloc.state.unpaidObligations.length;
+    if (!proState.canCreateObligations(
+      currentUnpaidCount: currentUnpaid,
+      newCount: requestedCount,
+    )) {
+      showProPaywallSheet(
+        context,
+        highlightFeature: ProFeature.unlimitedObligations,
+      );
+      return;
+    }
+
     final DateTime now = DateTime.now();
     final String baseId = 'obl_${now.microsecondsSinceEpoch}';
 
@@ -147,7 +170,7 @@ class _AddObligationSheetState extends State<_AddObligationSheet> {
         reminderDaysBefore: _reminderDays,
         createdAt: now,
       );
-      context.read<ObligationBloc>().add(ObligationsSaved(items));
+      obligationBloc.add(ObligationsSaved(items));
     } else {
       final DateTime gregorianDue = _dueJalali.toDateTime();
       final String payee = _payeeController.text.trim();
@@ -168,7 +191,7 @@ class _AddObligationSheetState extends State<_AddObligationSheet> {
         chequeNumber: chequeNo.isEmpty ? null : chequeNo,
         createdAt: now,
       );
-      context.read<ObligationBloc>().add(ObligationsSaved([cheque]));
+      obligationBloc.add(ObligationsSaved([cheque]));
     }
 
     Navigator.of(context).pop();
@@ -404,14 +427,41 @@ class _AddObligationSheetState extends State<_AddObligationSheet> {
                               runSpacing: 8,
                               children: [
                                 for (final count in _countPresets)
-                                  SiahehGlassChip(
-                                    selected: _installmentCount == count,
-                                    label: count == 1
-                                        ? 'تکی'
-                                        : PersianFormat.digits('$count قسط'),
-                                    onTap: () => setState(
-                                      () => _installmentCount = count,
-                                    ),
+                                  Builder(
+                                    builder: (context) {
+                                      final bool isPro = context.select<ProBloc, bool>(
+                                        (b) => b.state.isPro,
+                                      );
+                                      final bool locked = count > 1 && !isPro;
+                                      return SiahehGlassChip(
+                                        selected: _installmentCount == count,
+                                        label: count == 1
+                                            ? 'تکی'
+                                            : PersianFormat.digits('$count قسط'),
+                                        icon: locked
+                                            ? Icon(
+                                                Icons.lock_outline_rounded,
+                                                size: 14,
+                                                color: AppColors.textSecondary(
+                                                  theme.brightness,
+                                                ),
+                                              )
+                                            : null,
+                                        onTap: () {
+                                          if (locked) {
+                                            showProPaywallSheet(
+                                              context,
+                                              highlightFeature:
+                                                  ProFeature.unlimitedObligations,
+                                            );
+                                            return;
+                                          }
+                                          setState(
+                                            () => _installmentCount = count,
+                                          );
+                                        },
+                                      );
+                                    },
                                   ),
                               ],
                             ),

@@ -20,6 +20,7 @@ class SiahehHomeWidgetProvider : AppWidgetProvider() {
         const val KEY_MONTH_LABEL = "monthLabel"
         const val KEY_THEME_MODE = "themeMode"
         const val KEY_HIDE_AMOUNTS = "hideAmounts"
+        const val KEY_IS_PRO = "isPro"
         const val KEY_PENDING_QUICK_EXPENSES = "pending_quick_expenses"
 
         fun isDarkTheme(context: Context): Boolean {
@@ -59,6 +60,7 @@ class SiahehHomeWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int,
         ) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val isPro = prefs.getBoolean(KEY_IS_PRO, false)
             val hideAmounts = prefs.getBoolean(KEY_HIDE_AMOUNTS, false)
             val balance = if (hideAmounts) {
                 "••••••"
@@ -70,7 +72,9 @@ class SiahehHomeWidgetProvider : AppWidgetProvider() {
             } else {
                 prefs.getString(KEY_MONTH_EXPENSE, "۰ تومان") ?: "۰ تومان"
             }
-            val safeToSpend = if (hideAmounts) {
+            val safeToSpend = if (!isPro) {
+                "ثبت سریع ویجت مخصوص سیاهه پرو است"
+            } else if (hideAmounts) {
                 "پول آزاد: ••••"
             } else {
                 prefs.getString(KEY_SAFE_TO_SPEND, "سیاهه آماده است") ?: "سیاهه آماده است"
@@ -123,19 +127,19 @@ class SiahehHomeWidgetProvider : AppWidgetProvider() {
 
             views.setOnClickPendingIntent(
                 R.id.widget_quick_add_btn,
-                quickAddPendingIntent(context, appWidgetId * 10 + 2, "خوراک"),
+                if (isPro) quickAddPendingIntent(context, appWidgetId * 10 + 2, "خوراک") else openAppPending,
             )
             views.setOnClickPendingIntent(
                 R.id.widget_chip_food,
-                quickAddPendingIntent(context, appWidgetId * 10 + 3, "خوراک"),
+                if (isPro) quickAddPendingIntent(context, appWidgetId * 10 + 3, "خوراک") else openAppPending,
             )
             views.setOnClickPendingIntent(
                 R.id.widget_chip_transport,
-                quickAddPendingIntent(context, appWidgetId * 10 + 4, "حمل‌ونقل"),
+                if (isPro) quickAddPendingIntent(context, appWidgetId * 10 + 4, "حمل‌ونقل") else openAppPending,
             )
             views.setOnClickPendingIntent(
                 R.id.widget_chip_shopping,
-                quickAddPendingIntent(context, appWidgetId * 10 + 5, "خرید"),
+                if (isPro) quickAddPendingIntent(context, appWidgetId * 10 + 5, "خرید") else openAppPending,
             )
 
             manager.updateAppWidget(appWidgetId, views)

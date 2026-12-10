@@ -21,6 +21,7 @@ class HomeWidgetDataSourceImpl implements HomeWidgetDataSource {
         'monthLabel': snapshot.monthLabel,
         'themeMode': snapshot.themeMode,
         'hideAmounts': snapshot.hideAmounts,
+        'isPro': snapshot.isPro,
       });
     } on MissingPluginException {
       // Safe no-op in headless tests / non-Android hosts.

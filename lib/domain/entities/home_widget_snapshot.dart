@@ -11,6 +11,7 @@ class HomeWidgetSnapshot extends Equatable {
     required this.monthLabel,
     required this.themeMode,
     required this.hideAmounts,
+    this.isPro = false,
   });
 
   final String totalBalanceLabel;
@@ -19,6 +20,7 @@ class HomeWidgetSnapshot extends Equatable {
   final String monthLabel;
   final String themeMode;
   final bool hideAmounts;
+  final bool isPro;
 
   @override
   List<Object?> get props => [
@@ -28,5 +30,6 @@ class HomeWidgetSnapshot extends Equatable {
     monthLabel,
     themeMode,
     hideAmounts,
+    isPro,
   ];
 }
